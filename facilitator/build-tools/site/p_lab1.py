@@ -56,14 +56,21 @@ def build():
         "<p>A slash command is a ready-made prompt. IBM's package adds four. Switch back to <em>IBM i Developer</em>, then type this and press Enter.</p>"
         + prompt("/review_rpg " + P.L1_REVIEW_PATH, "Type this to Bob")
         + do("Bob reads the file and writes a review. It does not change anything.",
+             "While Bob works, look at the chat. Bob loads <em>skills</em> by itself. A skill is a recipe file. "
+             "You may see names such as <code>rpg-primer-basics</code>. You did not ask for them. IBM says Bob loads the skills that fit the job.",
              "Look at the headings: <em>Detected Format</em>, <em>Summary</em>, <em>Critical Issues</em>, <em>Major Issues</em>, <em>Minor Issues</em>, "
              "<em>Modernization Roadmap</em>.",
              "You do not need to understand the code words. Read the <em>Summary</em> and the first <em>Critical</em> or <em>Major</em> issue.",
              "Copy this prompt. Bob puts that issue in business words.")
-        + prompt(P.L1_FINDING),
-        see="<p>A structured review and then two short sentences that a car park manager can read.</p>",
+        + prompt(P.L1_FINDING)
+        + note_input("skill1", "Name of one skill that Bob loaded"),
+        see="<p>A structured review and then two short sentences that a car park manager can read.</p>"
+            "<p>In the chat, a line that says Bob loaded a skill, for example <code>rpg-primer-basics</code>. "
+            "IBM's package comes with many skills for RPG, CL, SQL and more. In Lab 2 you write one of your own.</p>",
         stuck="<p>Bob asks for the file? Type <code>" + P.L1_REVIEW_PATH + "</code>.</p>"
-              "<p>The command is in " + link("pp_slash", "Slash commands") + ". It needs your IBM i connection.</p>",
+              "<p>The command is in " + link("pp_slash", "Slash commands") + ". It needs your IBM i connection.</p>"
+              "<p>No skill name in the chat? Bob may show it only in the steps it collapsed. Open the steps. "
+              "The list of skills is in " + link("pp_skills", "Skills") + ".</p>",
     )
 
     s5 = step(
@@ -143,7 +150,7 @@ def build():
         learn,
         extra,
     ])
-    srcs = sources(f, S("modes", "pp_modes", "custom_modes", "rules", "pp_slash", "pp_workflows", "pp_workspaces", "chat", "auto",
+    srcs = sources(f, S("modes", "pp_modes", "custom_modes", "rules", "pp_slash", "pp_skills", "pp_workflows", "pp_workspaces", "chat", "auto",
                         "rollback", "diagrams", "ide_slash"))
     write_page(f, page(f, "Lab 1: Meet Bob's modes", "1", "1", body, has_ticks=True, srcs=srcs,
                        desc="Try Bob's Ask and IBM i Developer modes, a slash command and a workflow on one program.",
