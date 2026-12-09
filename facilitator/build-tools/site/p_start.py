@@ -10,27 +10,27 @@ def index():
     f = "index.html"
     story_jobs = (
         '<ol>'
-        f'<li><a href="{lib.rel(f, "scenario-1-document.html")}"><strong>Write down</strong> what PARKFEE does.</a></li>'
-        f'<li><a href="{lib.rel(f, "scenario-2-explain.html")}"><strong>Find out</strong> why the driver paid 40 baht.</a></li>'
-        f'<li><a href="{lib.rel(f, "scenario-3-javascript.html")}"><strong>Build the same rules</strong> in JavaScript, with tests.</a></li>'
+        f'<li><a href="{lib.rel(f, "lab-1-modes.html")}"><strong>Find out</strong> why the driver paid 40 baht. Bob reads the program for you.</a></li>'
+        f'<li><a href="{lib.rel(f, "lab-2-skills-mcp.html")}"><strong>Teach Bob</strong> your way of working: a tool, a role and a recipe.</a></li>'
+        f'<li><a href="{lib.rel(f, "lab-3-build-deploy.html")}"><strong>Fix the program</strong>, build it on the IBM i, deploy it and test it.</a></li>'
         '</ol>'
     )
     ideas = (
         '<dl class="kv">'
         '<dt>Bob</dt><dd>An AI helper inside a code editor. You type what you want. Bob answers, writes files and runs commands.</dd>'
-        '<dt>Prompt</dt><dd>The text you type to Bob. A clear prompt gives a better answer.</dd>'
-        '<dt>Mode</dt><dd>The role Bob plays. Ask mode only reads. Plan mode makes plans. Agent mode writes code. '
-        'Two IBM i modes know IBM i code.</dd>'
+        '<dt>Mode</dt><dd>The role Bob plays, and the tools it may use. <em>Ask</em> only reads. <em>Plan</em> makes plans. '
+        '<em>Agent</em> writes code. <em>IBM i Developer</em> knows your IBM i and can build on it. You can make your own mode.</dd>'
+        '<dt>Skill</dt><dd>A recipe in a text file. Bob follows it when it fits the job.</dd>'
+        '<dt>MCP</dt><dd>A standard way to plug a tool into Bob. The tool can be a small program, a database or a service.</dd>'
         '<dt>Approve</dt><dd>Bob asks before it saves a file or runs a command. You read first. Then you click.</dd>'
-        '<dt>Test</dt><dd>A small program that checks another program. Today, ' + str(lib.NCASES) + ' tests tell us if the JavaScript is right.</dd>'
         '</dl>'
     )
     rules = careful(
         "Five rules for today",
         '<ol>'
         '<li><strong>Read before you approve.</strong> Bob can be wrong. IBM says: do not assume AI output is correct or safe.</li>'
-        '<li><strong>Never type a password or a secret key</strong> in a prompt.</li>'
-        '<li><strong>Use only the practice files.</strong> Do not open real company source today.</li>'
+        '<li><strong>Never type a password or a secret key</strong> in a prompt or in a settings file.</li>'
+        '<li><strong>Build only in your own library.</strong> Do not touch real company libraries today.</li>'
         '<li><strong>Keep Edit and Execute on manual approval.</strong> Auto-approve skips your check.</li>'
         '<li><strong>Ask for help early.</strong> Stuck for 3 minutes? Ask.</li>'
         '</ol>',
@@ -39,33 +39,33 @@ def index():
         '<ul class="linklist">'
         + linkcard(f, "before.html", "B", "g", "Before the workshop", "A checklist for you, your IBM i admin and your network team.", "prep")
         + linkcard(f, "setup.html", "G", "g", "Setup check", "Open the files. Connect to IBM i. Say hello to Bob.", "10 min")
-        + linkcard(f, "scenario-1-document.html", "1", "1", "Scenario 1: Make the documents", "Bob writes a design document and a business rules report.", "30 min")
-        + linkcard(f, "scenario-2-explain.html", "2", "2", "Scenario 2: Ask Bob why", "Understand the code. Find old comments that are wrong.", "25 min")
-        + linkcard(f, "scenario-3-javascript.html", "3", "3", "Scenario 3: Build it in JavaScript", "Bob writes the same rules in JavaScript. Tests check the result.", "30 min")
+        + linkcard(f, "lab-1-modes.html", "1", "1", "Lab 1: Meet Bob's modes", "Ask mode, IBM i Developer mode, a slash command and a workflow.", "30 min")
+        + linkcard(f, "lab-2-skills-mcp.html", "2", "2", "Lab 2: Teach Bob your way", "Connect an MCP server. Make a custom mode and a skill.", "25 min")
+        + linkcard(f, "lab-3-build-deploy.html", "3", "3", "Lab 3: Change, build, deploy, test", "Plan a fix, build it on the IBM i, test it, write the note.", "30 min")
         + linkcard(f, "wrap-up.html", "R", "r", "Wrap-up", "Safe use, a cheat sheet and next steps.", "5 min")
         + linkcard(f, "glossary.html", "A", "g", "Words list", "Short meanings of the words in these pages.", "")
         + "</ul>"
     )
     body = "".join([
-        hero("G", "g", "Bob for RPG: a hands-on workshop",
-             "In two hours you will use IBM Bob to read, explain and rebuild one small RPG program. "
-             "You do not need to know JavaScript or AI tools.",
-             [("Time", "2 hours"), ("Level", "No AI editor or JavaScript skills needed"), ("Program", "PARKFEE, a car park fee program"),
-              ("You need", "A laptop with Bob, and a link to a test IBM i")]),
+        hero("G", "g", "Bob for IBM i: a hands-on workshop",
+             "In two hours you will use IBM Bob's modes, skills and tools to find a fault, fix it, build it on an IBM i and test it. "
+             "You do not need to know RPG. You do not need to write code.",
+             [("Time", "2 hours"), ("Level", "No RPG, no AI editor skills needed"), ("Program", "PARKFEE, a car park fee program"),
+              ("You need", "A laptop with Bob, Node.js, and a link to a test IBM i")]),
         '<h2 id="story">The story</h2>',
         "<p>Welcome to the car park office at Demo Mall.</p>",
         "<p>A program called <strong>PARKFEE</strong> works out the fee for every car. It was written in 2003. "
-        "The people who wrote it have left. Nobody has a document that says what it does.</p>",
+        "The people who wrote it have left. Nobody on the team reads RPG, and nobody has a document that says what it does.</p>",
         "<p>Last week a driver complained. She parked for 130 minutes and paid 40 baht. "
         "The sign at the gate says the first 90 minutes are free. She says she should pay 20 baht.</p>",
         "<p>You are the new developer. Your manager gives you three jobs:</p>",
         story_jobs,
-        "<p>Bob helps with all three jobs. You stay in charge. You check every answer.</p>",
+        "<p>Bob does the reading and the typing. You stay in charge. You approve each step and you check each result.</p>",
         '<p class="small">The mall, the program and the driver are made up for this workshop.</p>',
         note("What Bob is for",
              "<p>IBM i is the current name of the system that many people still call the AS/400. "
              "IBM Bob Premium Package for i helps with IBM i source code. IBM lists RPG, CL, DDS, SQL and COBOL. "
-             "Today you use it on <strong>RPG source code</strong> only. Bob is an extra helper. It does not replace the tools "
+             "Today the program is written in <strong>RPG</strong>. Bob is an extra helper. It does not replace the tools "
              "your team uses now, and nothing in this workshop changes them.</p>"),
         "<h2>Plan for the two hours</h2>",
         '<p>Select a line to jump to that part.</p>',
@@ -77,9 +77,9 @@ def index():
         "<h2>All pages</h2>",
         pages,
     ])
-    srcs = sources(f, S("pp_overview", "pp_modes", "modes", "sec_gen", "auto"))
+    srcs = sources(f, S("pp_overview", "pp_modes", "modes", "skills", "mcp_what", "sec_gen", "auto"))
     write_page(f, page(f, "Start here", "G", "g", body,
-                       desc="A two hour hands-on workshop for IBM Bob Premium Package for i on one small RPG program.",
+                       desc="A two hour hands-on workshop for IBM Bob Premium Package for i: modes, skills, MCP, build and deploy.",
                        srcs=srcs, short="Start here"))
 
 
@@ -99,7 +99,7 @@ def before():
                "Premium Package for i, click <em>Install</em>. " + link("pkg_index", "How it works") + "."),
         ("b7", "<strong>Check the extensions.</strong> Open <em>Extensions</em> in Bob. Look for: Code for IBM i, Db2 for IBM i, "
                "RPGLE, CLLE, IBM i Testing and IBMi Languages. The package installs them for you."),
-        ("b8", "<strong>Install Node.js.</strong> Get an LTS version (long-term support) from " + link("nodejs", "nodejs.org") + ". "
+        ("b8", "<strong>Install Node.js.</strong> The MCP server in Lab 2 runs on it. Get an LTS version (long-term support) from " + link("nodejs", "nodejs.org") + ". "
                "When this page was made, the LTS versions were 22, 24 and 26. Then open a terminal and type "
                "<code>node --version</code>. You should see <code>v22</code> or a higher number."),
         ("b9", "<strong>Connect to the test IBM i.</strong> Your admin gives you the host name, your user name and a password or key. "
@@ -118,7 +118,8 @@ def before():
         ("a5", "<strong>User QSSHD</strong> must be enabled. If your <code>sshd_config</code> uses AllowUsers, DenyUsers, AllowGroups or "
                "DenyGroups, each workshop user must be allowed."),
         ("a6", "<strong>One user profile per person, with the fewest rights.</strong> Bob can do anything the profile can do. "
-               "IBM says to use least privilege."),
+               "IBM says to use least privilege. Each person needs the right to create a library and to compile (the compilers must be installed: ILE RPG and ILE CL)."),
+        ("a9", "<strong>One empty library per person, or the right to make one.</strong> Lab 3 builds into a library called <code>WS01</code>, <code>WS02</code> and so on. Give each person a name. Check that <code>PARKFEE</code> and <code>PARKTEST</code> are not in the library list of the profile."),
         ("a7", "<strong>Own temporary library per person.</strong> Code for IBM i keeps temporary objects in a library. The default is ILEDITOR, "
                "shared with other users. IBM says a personal library, closed to other users, is safer."),
         ("a8", "<strong>Do one dry run.</strong> Connect one laptop, open the practice files and ask Bob one question. "
@@ -164,14 +165,15 @@ def setup():
     S1 = step(
         1, "Get the practice files", 2,
         "<p>Download <a href=\"files/workshop-files.zip\">workshop-files.zip</a>, or copy it from your facilitator. Unzip it.</p>",
-        see="<p>A folder named <code>workshop-files</code>. It holds the folders <code>rpg</code>, <code>js</code> and <code>docs</code>, and the files <code>AGENTS.md</code> and <code>README.txt</code>.</p>",
+        see="<p>A folder named <code>workshop-files</code>. It holds the folders <code>rpg</code>, <code>mcp</code>, <code>cl</code>, <code>docs</code>, <code>.vscode</code> and <code>.bob</code>, "
+            "and the files <code>AGENTS.md</code> and <code>README.txt</code>. Some folders start with a dot. Your file manager may hide them. That is fine.</p>",
         stuck="<p>No zip tool? Ask your facilitator for the folder on a USB stick.</p>",
     )
     S2 = step(
         2, "Open the folder in Bob", 1,
         "<p>In Bob, choose <em>File</em>, then <em>Open Folder</em>. Pick <code>workshop-files</code>.</p>"
         "<p>If Bob asks <em>Do you trust the authors of the files in the folder?</em>, click <em>Yes, I trust the authors</em>.</p>",
-        see="<p>The Explorer on the left shows <code>rpg</code>, <code>js</code> and <code>docs</code>.</p>",
+        see="<p>The Explorer on the left shows <code>rpg</code>, <code>mcp</code>, <code>cl</code> and <code>docs</code>.</p>",
     )
     S3 = step(
         3, "Connect to your IBM i", 2,
@@ -198,35 +200,36 @@ def setup():
     S6 = step(
         6, "Check your permissions", 1,
         "<p>Click <em>Permissions</em>, next to the mode list. Turn on <em>Read</em> only. Leave all other boxes off.</p>"
-        "<p>With this setting Bob reads files alone. It asks you before it saves a file or runs a command.</p>"
+        "<p>With this setting Bob reads files alone. It asks you before it saves a file, runs a command or uses a tool. "
+        "That is how you will work all day: Bob proposes, you read, you approve.</p>"
         "<p>IBM says this setting belongs to one task, which is one chat. A new chat starts with the default from the settings. "
         "So set the default too: click the <em>Settings</em> button in the header of the Bob chat, choose <em>Tool Auto-approval</em>, "
         "and turn on <em>Read</em> only. See " + link("auto", "Auto-approve") + ".</p>",
         see="<p>Only <em>Read</em> is on, in this chat and in the default settings.</p>",
         stuck="<p>You cannot find <em>Tool Auto-approval</em>? Skip it. Instead, check <em>Permissions</em> at the start of every new chat. "
-              "The first step of each scenario reminds you.</p>",
+              "The first step of each lab reminds you.</p>",
     )
     S7 = step(
         7, "Say hello to Bob", 1,
         "<p>Copy this to the chat and press Enter.</p>" + prompt(P.HELLO),
-        see="<p>Bob says it is in <em>IBM i Developer</em> mode. It names your IBM i and its operating system version. "
-            "It may list the rules from <code>AGENTS.md</code>.</p>",
+        see="<p>Bob says it is in <em>IBM i Developer</em> mode. It names your IBM i, its operating system version and your current library. "
+            "It may list the rules of this project.</p>",
         stuck="<p>Bob does not know your IBM i? Check step 3. "
-              "Bob does not list the rules? That is fine. The next prompts repeat the important rules.</p>",
+              "Bob does not list the rules? That is fine. Lab 1 looks at them again.</p>",
     )
     S8 = step(
         8, "Check Node.js", 1,
-        "<p>Open a terminal on your laptop (Terminal on a Mac, PowerShell on Windows). Type this and press Enter.</p>"
+        "<p>Lab 2 runs a small tool server on your laptop. It needs Node.js. Open a terminal on your laptop (Terminal on a Mac, PowerShell on Windows). Type this and press Enter.</p>"
         + code("node --version", copy=True),
         see="<p>A version number that starts with <code>v22</code> or higher, for example <code>v24.1.0</code>.</p>",
         stuck="<p><em>command not found</em> means Node.js is not installed. Get it from " + link("nodejs", "nodejs.org") + " and open a new terminal.</p>",
     )
     body = "".join([
         hero("G", "g", "Setup check",
-             "Ten small steps. At the end Bob can read your practice files and your IBM i. Tick each step when it works.",
+             "Eight small steps. At the end Bob can read your practice files and your IBM i. Tick each step when it works.",
              [("Time", "10 minutes"), ("Mode", "IBM i Developer"), ("Workspace", "Local (the folder you open)")]),
         steps([S1, S2, S3, S4, S5, S6, S7, S8]),
-        note("Done?", "<p>Everyone ready? Then start <a href=\"" + lib.rel(f, "scenario-1-document.html") + "\">Scenario 1</a>.</p>"),
+        note("Done?", "<p>Everyone ready? Then start <a href=\"" + lib.rel(f, "lab-1-modes.html") + "\">Lab 1</a>.</p>"),
     ])
     srcs = sources(f, S("quickstart", "chat", "pp_modes", "pp_workspaces", "auto", "pp_overview", "pp_trouble", "cfi_quickstart"))
     write_page(f, page(f, "Setup check", "G", "g", body, has_ticks=True, srcs=srcs,

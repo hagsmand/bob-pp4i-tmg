@@ -17,8 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(TOOLS))
 _spec = importlib.util.spec_from_file_location("kit", os.path.join(TOOLS, "kit.py"))
 kit = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(kit)
-CASES = kit.CASES
-SITE_DATE = "2026-12-08"
+SITE_DATE = "2026-12-09"
 MASTER = os.path.join(ROOT, "facilitator", "master")
 
 # file, plate, level, menu label, time text
@@ -26,9 +25,9 @@ PARTICIPANT_PAGES = [
     ("index.html", "G", "g", "Start here", "10 min"),
     ("before.html", "B", "g", "Before the workshop", "prep"),
     ("setup.html", "G", "g", "Setup check", "10 min"),
-    ("scenario-1-document.html", "1", "1", "Scenario 1: Make the documents", "30 min"),
-    ("scenario-2-explain.html", "2", "2", "Scenario 2: Ask Bob why", "25 min"),
-    ("scenario-3-javascript.html", "3", "3", "Scenario 3: Build it in JavaScript", "30 min"),
+    ("lab-1-modes.html", "1", "1", "Lab 1: Meet Bob's modes", "30 min"),
+    ("lab-2-skills-mcp.html", "2", "2", "Lab 2: Teach Bob your way", "25 min"),
+    ("lab-3-build-deploy.html", "3", "3", "Lab 3: Change, build, deploy, test", "30 min"),
     ("wrap-up.html", "R", "r", "Wrap-up", "5 min"),
     ("glossary.html", "A", "g", "Words list", ""),
 ]
@@ -46,10 +45,10 @@ LABEL = {p[0]: p[3] for p in ALL_PAGES}
 AGENDA = [
     ("0:00", "G", "g", "Welcome and story", "Meet the story. Learn the rules.", "index.html#story", "10 min"),
     ("0:10", "G", "g", "Setup check", "Open the files. Connect. Say hello to Bob.", "setup.html", "10 min"),
-    ("0:20", "1", "1", "Make the documents", "Bob reads the RPG code and writes two documents.", "scenario-1-document.html", "30 min"),
+    ("0:20", "1", "1", "Meet Bob's modes", "Ask, IBM i Developer, rules, a slash command and a workflow.", "lab-1-modes.html", "30 min"),
     ("0:50", "P", "g", "Break", "Stand up. Drink some water.", None, "5 min"),
-    ("0:55", "2", "2", "Ask Bob why", "Understand the code. Find old, wrong comments.", "scenario-2-explain.html", "25 min"),
-    ("1:20", "3", "3", "Build it in JavaScript", "Bob writes the same rules. Tests check the result.", "scenario-3-javascript.html", "30 min"),
+    ("0:55", "2", "2", "Teach Bob your way", "Connect an MCP server. Make a custom mode and a skill.", "lab-2-skills-mcp.html", "25 min"),
+    ("1:20", "3", "3", "Change, build, deploy, test", "Plan, change, compile on the IBM i, test, write the note.", "lab-3-build-deploy.html", "30 min"),
     ("1:50", "R", "r", "Wrap-up", "What you did. Safe use. Next step.", "wrap-up.html", "5 min"),
     ("1:55", "?", "g", "Time to spare", "Questions. Catch-up for slow steps.", None, "5 min"),
 ]
@@ -148,63 +147,6 @@ L["chk_set90_b"] = RPG.find(r"SETON\s+90", 2)
 
 
 
-# --------------------------------------------------------------------------
-# Results come from the real RPG text (interpreter) and the real JS file (node),
-# so numbers on the pages cannot drift from the code.
-# --------------------------------------------------------------------------
-_INTERP = kit.Interp(RPG.lines)
-NCASES = len(CASES)
-
-
-def rpg_result(minutes, receipt, member):
-    return _INTERP.run(minutes, receipt, member)
-
-
-def js_result(minutes, receipt, member, js_path=None):
-    js_path = js_path or os.path.join(MASTER, "parkfee.js")
-    expr = ("const {calculateParkingFee:f}=require(process.argv[1]);"
-            "const r=f({minutes:%s,receipt:%s,member:%r});console.log(r.fee+' '+r.returnCode)"
-            % (minutes, receipt, member))
-    out = subprocess.run(["node", "-e", expr, js_path], capture_output=True, text=True, timeout=30).stdout.split()
-    return int(out[0]), out[1]
-
-
-def trace(minutes, receipt, member):
-    """Values of the working fields after one run of the RPG text (for the walk-through tables)."""
-    res = _INTERP.run(minutes, receipt, member)
-    f = _INTERP.fields
-    g = lambda k: int(f[k]["v"])
-    billm, remn, hours = g("BILLM"), g("REMN"), g("HOURS")
-    first = billm // 60
-    assert hours == first + (1 if remn > 0 else 0), "hour rule changed"
-    return {"FREEM": g("FREEM"), "BILLM": billm, "HOURS1": first, "REMN": remn, "HOURS": hours,
-            "FEE": res[0], "RTNCD": res[1]}
-
-
-def snippet(name):
-    return open(os.path.join(TOOLS, "snippets", name), encoding="utf-8").read()
-
-
-def both(minutes, receipt, member):
-    a, b = rpg_result(minutes, receipt, member), js_result(minutes, receipt, member)
-    assert a == b, ("RPG and JS disagree", minutes, receipt, member, a, b)
-    return a
-
-
-def failing_count(old, new):
-    """How many tests fail if `old` is replaced by `new` in the reference JS."""
-    import shutil
-    import tempfile
-    ref = open(os.path.join(MASTER, "parkfee.js"), encoding="ascii").read()
-    assert old in ref, old
-    d = tempfile.mkdtemp(prefix="pf-mut-")
-    try:
-        open(os.path.join(d, "parkfee.js"), "w").write(ref.replace(old, new, 1))
-        shutil.copy(os.path.join(MASTER, "workshop-files", "js", "parkfee.test.js"), d)
-        out = subprocess.run(["node", "--test"], cwd=d, capture_output=True, text=True).stdout
-        return int(re.search(r"^ℹ fail (\d+)", out, re.M).group(1))
-    finally:
-        shutil.rmtree(d, ignore_errors=True)
 
 
 # --------------------------------------------------------------------------
@@ -323,36 +265,6 @@ def board(src):
     )
 
 
-def ruler_block(line, marks=()):
-    """One RPG line under a column ruler. marks = [(first_col, last_col), ...] are highlighted."""
-    ln = line.ljust(80)
-    tens = "".join(str((i // 10) % 10) if i % 10 == 0 else " " for i in range(1, 81))
-    ones = "".join(str(i % 10) for i in range(1, 81))
-    out, pos = [], 1
-    for a, b in sorted(marks):
-        out.append(esc(ln[pos - 1:a - 1]))
-        out.append("<mark>" + esc(ln[a - 1:b]) + "</mark>")
-        pos = b + 1
-    out.append(esc(ln[pos - 1:].rstrip()))
-    inner = '<span class="rule">' + tens + "\n" + ones + "</span>\n" + "".join(out)
-    return ('<div class="code is-ruler" tabindex="0" role="region" aria-label="One RPG line under a column ruler">'
-            "<code>" + inner + "</code></div>")
-
-
-def listing_html(highlight=()):
-    rows = []
-    for n, ln in enumerate(RPG.lines, 1):
-        cls = "l" + (" c" if (len(ln) > 6 and ln[6] == "*") else "") + (" hl" if n in highlight else "")
-        rows.append(f'<span class="{cls}">{esc(ln)}</span>')
-    return ('<div class="listing" tabindex="0" role="region" aria-label="RPG program PARKFEE with line numbers">'
-            + "".join(rows) + "</div>")
-
-
-def rng(a, b=None):
-    """Line range text like '64-70' with an en dash, or a single number."""
-    return str(a) if b is None or a == b else f"{a}\u2013{b}"
-
-
 def linkcard(src, file, plate, lv, name, note_text="", time=""):
     t = f'<span class="l-time">{time}</span>' if time else ""
     return (f'<li><a href="{rel(src, file)}"><span class="plate" data-l="{lv}" aria-hidden="true">{plate}</span>'
@@ -376,64 +288,6 @@ def reveal(title, body):
 def note_input(nid, label):
     return (f'<div class="fieldrow"><label for="n-{nid}">{label}</label>'
             f'<input class="noteline" id="n-{nid}" type="text" data-note="{nid}" autocomplete="off"></div>')
-
-
-def walk_rows(minutes, receipt, member):
-    """Walk-through of one run. Every number comes from the real RPG text and a manual check of the rules."""
-    t = trace(minutes, receipt, member)
-    free_calc = "60" if receipt < 500 and member != "G" else str(t["FREEM"])
-    rows = [
-        (f"{L['exsr_free']}, {L['free60']}", "Free minutes", f"FREEM = {t['FREEM']}"),
-        (f"{L['z0billm']}", "Start with nothing to pay for", "BILLM = 0"),
-    ]
-    over = minutes > t["FREEM"]
-    rows.append((f"{L['comp41']}", f"Compare MINS ({minutes}) with FREEM ({t['FREEM']})", "Indicator 41 is " + ("ON" if over else "OFF")))
-    rows.append((f"{L['sub']}", "Runs only if 41 is ON: MINS minus FREEM", f"BILLM = {t['BILLM']}"))
-    rows.append((f"{L['div']}", f"BILLM divided by 60, whole hours only", f"HOURS = {t['HOURS1']}"))
-    rows.append((f"{L['mvr']}", "MVR keeps the rest of the division", f"REMN = {t['REMN']}"))
-    rows.append((f"{L['comp42']}, {L['add1']}", "REMN above 0? Then one more hour starts", f"HOURS = {t['HOURS']}"))
-    return rows, t
-
-
-def field_marks(line):
-    """Column ranges (first, last) of each filled field on a fixed-format C line, from the real text."""
-    ln = line.ljust(80)
-    regions = [(9, 11), (12, 25), (26, 35), (36, 49), (50, 63), (71, 76)]
-    marks = []
-    for a, b in regions:
-        seg = ln[a - 1:b]
-        if seg.strip():
-            first = a + len(seg) - len(seg.lstrip())
-            last = a + len(seg.rstrip()) - 1
-            marks.append((first, last))
-    return marks
-
-
-def ruler_multi(line_numbers, label="RPG lines under a column ruler"):
-    """Several RPG lines under one column ruler. Filled fields are highlighted."""
-    tens = "".join(str((i // 10) % 10) if i % 10 == 0 else " " for i in range(1, 81))
-    ones = "".join(str(i % 10) for i in range(1, 81))
-    out = ['<span class="rule">' + tens + "\n" + ones + "</span>"]
-    for n in line_numbers:
-        ln = RPG.lines[n - 1].ljust(80)
-        parts, pos = [], 1
-        for a, b in field_marks(ln):
-            parts.append(esc(ln[pos - 1:a - 1]))
-            parts.append("<mark>" + esc(ln[a - 1:b]) + "</mark>")
-            pos = b + 1
-        parts.append(esc(ln[pos - 1:].rstrip()))
-        out.append("".join(parts))
-    return ('<div class="code is-ruler" tabindex="0" role="region" aria-label="' + esc(label) + '"><code>'
-            + "\n".join(out) + "</code></div>")
-
-
-def rpg_variant(old, new, line_no):
-    """Run the RPG text with one line changed (same width), for what-if numbers on the pages."""
-    lines = list(RPG.lines)
-    assert old in lines[line_no - 1], (old, lines[line_no - 1])
-    lines[line_no - 1] = lines[line_no - 1].replace(old, new, 1)
-    assert len(lines[line_no - 1]) == len(RPG.lines[line_no - 1])
-    return kit.Interp(lines)
 
 
 # --------------------------------------------------------------------------
@@ -483,7 +337,7 @@ def page(file, title, plate, lv, body, *, desc="", srcs="", has_ticks=False, wid
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)} | Bob for RPG workshop</title>
+<title>{esc(title)} | Bob for IBM i workshop</title>
 <meta name="description" content="{esc(desc or title)}">
 <link rel="stylesheet" href="{base}assets/workshop.css">
 <script>document.documentElement.className+=' js'</script>
@@ -547,27 +401,3 @@ L["d_fee"] = RPG.find(r"^     DFEE")
 L["if_end1"] = L["if500"] + 3          # last ENDIF of the receipt block
 L["ifg_end"] = L["ifg"] + 2            # ENDIF of the Gold block
 L["chk_end"] = L["endsr1"]
-
-
-def rules_rows():
-    """The rules the code really follows, with line numbers. One place, used on several pages."""
-    r = lambda a, b=None: (f"line {a}" if b is None else f"lines {a}\u2013{b}")
-    return [
-        ("Check the input first",
-         "Minutes below 0, or a member code that is not N, S or G: fee 0 and return code E.",
-         r(L["chk_iflt"], L["chk_set90_b"] + 1) + f" and {L['move_e']}"),
-        ("Free minutes", "60 minutes for everyone.", r(L["free60"])),
-        ("Receipt bonus", "Receipts of 500 baht or more: 120 more free minutes. 2000 baht or more: 240 more instead (not both).",
-         r(L["if2000"], L["if_end1"])),
-        ("Gold bonus", "Gold members get 60 more free minutes.", r(L["ifg"], L["ifg_end"])),
-        ("Minutes to pay", "Minutes parked minus free minutes. Nothing to pay if the car did not stay longer.", r(L["z0billm"], L["sub"])),
-        ("Hours", "Each hour that is started counts as a full hour. 61 minutes is 2 hours.", r(L["div"], L["add1"])),
-        ("Price", "20 baht for each hour.", r(L["mult20"])),
-        ("Maximum fee", "200 baht for one visit. This comes before the Silver discount.", r(L["comp200"], L["z200"])),
-        ("Silver discount", "10 percent off the fee, after the maximum.", r(L["comps"], L["mult09"])),
-    ]
-
-
-def rules_table(caption="What PARKFEE really does"):
-    rows = [[f"<strong>{a}</strong>", b, c] for a, b, c in rules_rows()]
-    return table(["Rule", "What the code does", "Where"], rows, caption, "is-plain is-top")

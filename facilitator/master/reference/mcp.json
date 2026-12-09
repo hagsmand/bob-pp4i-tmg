@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "mall-tariff": {
+      "command": "node",
+      "args": ["/PATH/TO/workshop-files/mcp/mall-tariff/server.js"],
+      "disabled": false
+    }
+  }
+}

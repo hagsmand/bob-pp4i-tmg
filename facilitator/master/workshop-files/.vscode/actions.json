@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Compile RPG program (CRTBNDRPG)",
+    "command": "CRTBNDRPG PGM(&CURLIB/&NAME) SRCSTMF('&RELATIVEPATH') OPTION(*EVENTF) DBGVIEW(*SOURCE) TGTRLS(*CURRENT) TGTCCSID(*JOB)",
+    "environment": "ile",
+    "deployFirst": true,
+    "extensions": [
+      "RPGLE"
+    ]
+  },
+  {
+    "name": "Compile CL program (CRTBNDCL)",
+    "command": "CRTBNDCL PGM(&CURLIB/&NAME) SRCSTMF('&RELATIVEPATH') OPTION(*EVENTF) DBGVIEW(*SOURCE) TGTRLS(*CURRENT)",
+    "environment": "ile",
+    "deployFirst": true,
+    "extensions": [
+      "CLLE"
+    ]
+  }
+]

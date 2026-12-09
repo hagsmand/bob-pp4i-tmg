@@ -1,4 +1,4 @@
-"""Official links used on the pages. Each was opened on 2026-12-08.
+"""Official links used on the pages. Each was opened on 2026-12-08 or 2026-12-09.
 
 Key -> (label shown to the reader, url)
 """
@@ -51,31 +51,10 @@ U = {
     "ibm_product": ("https://www.ibm.com/us-en/products/ai-coding-agent", "IBM page: AI coding agent (IBM Bob)"),
     # Code for IBM i (the open source tool that the package uses to connect)
     "cfi_quickstart": ("https://codefori.github.io/docs/quickstart/", "Code for IBM i: Quick start"),
-    "cfi_compile": ("https://codefori.github.io/docs/developing/editing-compiling/", "Code for IBM i: Compile"),
     # IBM i 7.4 documentation
-    "rpg_calc": (RPGDOC + "calss.htm", "IBM i 7.4 RPG: Calculation specification (columns)"),
-    "rpg_comp": (RPGDOC + "zzcomp.htm", "IBM i 7.4 RPG: COMP"),
-    "rpg_sub": (RPGDOC + "zzsub.htm", "IBM i 7.4 RPG: SUB"),
-    "rpg_div": (RPGDOC + "zzdiv.htm", "IBM i 7.4 RPG: DIV"),
-    "rpg_mvr": (RPGDOC + "zzmvr.htm", "IBM i 7.4 RPG: MVR"),
-    "rpg_goto": (RPGDOC + "zzgoto.htm", "IBM i 7.4 RPG: GOTO and TAG"),
-    "rpg_seton": (RPGDOC + "zzseton.htm", "IBM i 7.4 RPG: SETON"),
-    "rpg_setoff": (RPGDOC + "zzsetof.htm", "IBM i 7.4 RPG: SETOFF"),
-    "rpg_plist": (RPGDOC + "zzplist.htm", "IBM i 7.4 RPG: PLIST and PARM"),
-    "rpg_exsr": (RPGDOC + "zzexsr.htm", "IBM i 7.4 RPG: EXSR"),
-    "rpg_begsr": (RPGDOC + "zzbegsr.htm", "IBM i 7.4 RPG: BEGSR"),
-    "rpg_add": (RPGDOC + "zzadd.htm", "IBM i 7.4 RPG: ADD"),
-    "rpg_mult": (RPGDOC + "zzmult.htm", "IBM i 7.4 RPG: MULT"),
-    "rpg_move": (RPGDOC + "zzmove.htm", "IBM i 7.4 RPG: MOVE"),
-    "rpg_ifxx": (RPGDOC + "zzifxx.htm", "IBM i 7.4 RPG: IFxx, ANDxx, ORxx"),
-    "rpg_dspec": (RPGDOC + "dsa.htm", "IBM i 7.4 RPG: Standalone field (D specification)"),
-    "rpg_lr": ("https://www.ibm.com/docs/en/i/7.4?topic=indicators-last-record-indicator-lr", "IBM i 7.4 RPG: Last record indicator (LR)"),
-    "rpg_return": ("https://www.ibm.com/docs/en/i/7.4?topic=codes-return-return-caller", "IBM i 7.4 RPG: RETURN"),
     "cl_wrkptfgrp": (CLDOC + "wrkptfgrp.htm", "IBM i 7.4 CL: WRKPTFGRP"),
     "cl_strtcpsvr": (CLDOC + "strtcpsvr.htm", "IBM i 7.4 CL: STRTCPSVR"),
     # Node.js (not IBM; official docs of the tool)
-    "node_test": ("https://nodejs.org/api/test.html", "Node.js: Test runner"),
-    "node_cli": ("https://nodejs.org/api/cli.html", "Node.js: Command-line options (--test)"),
     "node_releases": ("https://nodejs.org/en/about/previous-releases", "Node.js: Releases"),
 }
 
@@ -95,7 +74,6 @@ U["ide_slash"] = (IDE + "features/slash-commands", "Bob slash commands")
 U["ide_modes"] = (IDE + "features/modes", "Bob modes")
 
 U["cl_crtbndrpg"] = (CLDOC + "crtbndrpg.htm", "IBM i 7.4 CL: CRTBNDRPG")
-U["cl_cpyfrmstmf"] = (CLDOC + "cpyfrmstmf.htm", "IBM i 7.4 CL: CPYFRMSTMF")
 U["dl_bob"] = ("https://bob.ibm.com/download", "Download IBM Bob")
 U["welcome_docs"] = ("https://bob.ibm.com/docs", "IBM Bob documentation")
 
@@ -104,13 +82,27 @@ U["ibm_sources"] = ("https://bob.ibm.com/llms.txt", "Bob site summary file (llms
 
 U["pp_settings"] = (PP + "settings", "Premium Package for i: Settings")
 U["start_project"] = (IDE + "tutorials/start-a-project", "Tutorial: Start a project with /init and AGENTS.md")
-U["modernize_node"] = (IDE + "tutorials/modernize-nodejs-express-api", "Tutorial: Modernize a Node.js application")
 U["bobignore"] = (IDE + "configuration/bobignore", "Ignoring files (.bobignore)")
 
-U["rpg_endsr"] = (RPGDOC + "zzendsr.htm", "IBM i 7.4 RPG: ENDSR")
-U["rpg_else"] = (RPGDOC + "zzelse.htm", "IBM i 7.4 RPG: ELSE")
-U["rpg_andxx"] = (RPGDOC + "zzandxx.htm", "IBM i 7.4 RPG: ANDxx")
-U["rpg_struct"] = (RPGDOC + "strupro.htm", "IBM i 7.4 RPG: Structured programming operations")
-
-U["rpg_arith"] = (RPGDOC + "aroper.htm", "IBM i 7.4 RPG: Arithmetic operations")
-U["vscode_nav"] = ("https://code.visualstudio.com/docs/editing/codebasics", "VS Code: Basic editing (Go to Line)")
+# Added 2026-12-09 for the labs on modes, skills, MCP, compile and deploy
+U["skills"] = (IDE + "features/skills", "Bob skills")
+U["tut_skills"] = (IDE + "tutorials/use-skills", "Tutorial: Use skills")
+U["custom_modes"] = (IDE + "configuration/custom-modes", "Bob custom modes")
+U["rules"] = (IDE + "configuration/rules", "Bob custom rules")
+U["mcp_what"] = (IDE + "configuration/mcp/understanding-mcp", "Understanding MCP")
+U["mcp_bob"] = (IDE + "configuration/mcp/mcp-in-bob", "MCP in Bob")
+U["tut_mcp"] = (IDE + "tutorials/mcp-server-integration", "Tutorial: MCP server integration")
+U["mcp_life"] = ("https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle", "MCP specification: Lifecycle")
+U["mcp_transports"] = ("https://modelcontextprotocol.io/specification/2025-06-18/basic/transports", "MCP specification: Transports")
+U["mcp_tools"] = ("https://modelcontextprotocol.io/specification/2025-06-18/server/tools", "MCP specification: Tools")
+U["ibmi_mcp"] = ("https://github.com/IBM/ibmi-mcp-server", "IBM i MCP server (IBM, on GitHub)")
+U["cfi_deploy"] = ("https://codefori.github.io/docs/developing/local/getting-started/", "Code for IBM i: Local development and deploy")
+U["cfi_actions"] = ("https://codefori.github.io/docs/developing/local/actions/", "Code for IBM i: Local actions")
+U["cfi_compile"] = ("https://codefori.github.io/docs/developing/editing-compiling/", "Code for IBM i: Editing and compiling")
+U["cfi_terminals"] = ("https://codefori.github.io/docs/tips/terminals/", "Code for IBM i: Terminals (PASE and 5250)")
+U["cl_crtbndcl"] = (CLDOC + "crtbndcl.htm", "IBM i 7.4 CL: CRTBNDCL")
+U["cl_crtlib"] = (CLDOC + "crtlib.htm", "IBM i 7.4 CL: CRTLIB")
+U["cl_call"] = (CLDOC + "call.htm", "IBM i 7.4 CL: CALL")
+U["cl_callsubr"] = (CLDOC + "callsubr.htm", "IBM i 7.4 CL: CALLSUBR")
+U["cl_chgvar"] = (CLDOC + "chgvar.htm", "IBM i 7.4 CL: CHGVAR")
+U["cl_sndpgmmsg"] = (CLDOC + "sndpgmmsg.htm", "IBM i 7.4 CL: SNDPGMMSG")
