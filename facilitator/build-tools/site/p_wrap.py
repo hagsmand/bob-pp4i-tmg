@@ -15,8 +15,8 @@ def wrap():
                    "You used Ask and IBM i Developer, a slash command and a workflow, and found why the driver paid 40 baht.", "")
         + linkcard(f, "lab-2-skills-mcp.html", "2", "2", "You taught Bob your way",
                    "You connected an MCP tool server, made a mode that cannot edit, and wrote a skill.", "")
-        + linkcard(f, "lab-3-build-deploy.html", "3", "3", "You changed, built, deployed and tested",
-                   "Bob planned the fix, changed the program, built it on the IBM i and ran a test. You approved each step.", "")
+        + linkcard(f, "lab-3-modernize.html", "3", "3", "You moved legacy code to Node.js and React",
+                   "Bob planned the move, wrote tests first, moved the rules, fixed the old mistake and made a web page. You approved each step.", "")
         + "</ul>"
     )
 
@@ -24,7 +24,7 @@ def wrap():
         "<strong>Read before you approve.</strong> IBM says: do not assume that AI output is correct or safe.",
         "<strong>Give Bob a clear job.</strong> Say which file, what you want back and what not to touch. Use <code>@</code> to point at a file.",
         "<strong>Use the right mode.</strong> <em>IBM i Developer</em> for IBM i work. <em>Plan</em> before a change. <em>Ask</em> when nothing may change. Make a mode with fewer tools when a job needs it.",
-        "<strong>Plan, change, build, test.</strong> Small steps. You approve each one.",
+        "<strong>Plan, test, change.</strong> Small steps. Write the tests before the code. You approve each one.",
         "<strong>Get facts from a tool or a test.</strong> The official tariff came from an MCP tool. The test came from the same tool. Bob did not guess.",
         "<strong>Write down what works.</strong> Rules, skills and project actions live in the project folder. Your team keeps them in Git.",
     ])
@@ -77,13 +77,14 @@ def wrap():
          ["Build the same way every time", "Put compile commands in <code>.vscode/actions.json</code>. Bob finds them and runs them.", link("cfi_actions", "Code for IBM i: Actions")],
          ["Copy the project to the IBM i", "The <em>Deploy</em> button. Or let a project action deploy first.", link("cfi_deploy", "Code for IBM i: Deploy")],
          ["Make fixed-format RPG free-format", "<em>Start Workflow</em>, then <em>RPG Modernization</em>. Use a copy first.", link("pp_workflows", "Workflows")],
+         ["Move old code to Node.js or React", "<em>Plan</em> mode for the plan. Then <em>Agent</em> mode. Write the tests first, with the wanted values from a tool.", link("modes", "Modes")],
          ["Write tests for RPG", "The two <em>RPGUnit</em> workflows. They need RPGUnit on the IBM i.", link("pp_workflows", "Workflows")],
          ["See what depends on what", "Open the <em>Understand</em> dashboard, scan your libraries, then ask Bob.", link("pp_understand", "Understand")],
          ["Undo what Bob did", "Hover over your message and click the rollback button.", link("rollback", "Rollback")]],
         "Quick help", "is-plain is-top")
 
     nxt = lib_ol([
-        "<strong>Pick one small job that happens often.</strong> A fee change, a new field, a report. Do it with the same four steps: plan, change, build, test. In a test library, with your admin's OK.",
+        "<strong>Pick one small job that happens often.</strong> A fee change, a new field, a report. Do it with the same steps: plan, tests, change, check. In a test library or a test folder, with your admin's OK.",
         "<strong>Write your team rules.</strong> Run <code>/init</code> and add your coding rules and naming rules. Add your compile commands to <code>.vscode/actions.json</code>.",
         "<strong>Make two skills your team needs.</strong> A change note and a test checklist are good first ones. Keep them in Git.",
         "<strong>Look at the IBM i MCP server.</strong> IBM publishes one on GitHub that gives AI tools SQL access to Db2 for i (" + link("ibmi_mcp", "IBM/ibmi-mcp-server") + "). "
@@ -101,7 +102,7 @@ def wrap():
 
     body = "".join([
         hero("R", "r", "Wrap-up",
-             "You used modes, a workflow, a tool server, a skill and a build on the IBM i. Here is what to keep, how to stay safe and what to do next.",
+             "You used modes, a workflow, a tool server, a skill, and you moved old code to Node.js and React. Here is what to keep, how to stay safe and what to do next.",
              [("Time", "5 minutes"), ("Bring home", "This page, your <code>docs</code> folder and your skill")]),
         "<h2>What you did</h2>", did,
         "<h2>Six habits</h2>", habits,
@@ -118,7 +119,7 @@ def wrap():
     ])
     srcs = sources(f, S("sec_gen", "pp_security", "pp_settings", "auto", "best", "rollback", "residency", "telemetry", "faq", "pp_slash",
                         "pp_workflows", "pp_understand", "blog_ann", "blog_3m", "start_project", "pp_overview", "mcp_bob", "custom_modes", "skills",
-                        "cfi_actions", "cfi_deploy", "ibmi_mcp"))
+                        "cfi_actions", "cfi_deploy", "ibmi_mcp", "modes", "vite", "node_test"))
     write_page(f, page(f, "Wrap-up", "R", "r", body, srcs=srcs, desc="What you did, six habits, safe use, quick help and next steps.",
                        short="Wrap-up"))
 
@@ -156,7 +157,11 @@ GLOSSARY = [
     ("MCP server", "A small program that offers tools to Bob. In Lab 2 it tells Bob the official tariff."),
     ("Mermaid", "A text format that turns into a diagram. Bob uses it to draw."),
     ("Mode", "The role Bob plays, and the tools it may use."),
-    ("Node.js", "A program that runs JavaScript outside a browser. The MCP server in Lab 2 needs it."),
+    ("Node.js", "A program that runs JavaScript outside a browser. The MCP server in Lab 2, and the service and the page in Lab 3, need it."),
+    ("npm", "The tool that comes with Node.js. It installs packages and runs scripts, for example <code>npm test</code>."),
+    ("React", "A way to build web pages from small parts called components. The fee page in Lab 3 uses it."),
+    ("Test (unit test)", "A small check that gives a program a known input and compares the answer with the wanted answer. It says pass or fail."),
+    ("Vite", "A tool that serves and builds a React page. It starts a local server on your laptop, usually on port 5173."),
     ("Object", "Anything stored in a library on the IBM i: a program, a file, a data area."),
     ("Plan mode", "A Bob mode that makes a plan first. It can write Markdown and text files, and no code."),
     ("Premium Package for i", "An add-on for Bob. It adds IBM i modes, skills, workflows and a connection to your IBM i."),
@@ -184,7 +189,7 @@ def glossary():
         f'<dl class="glossary">{items}</dl>',
     ])
     srcs = sources(f, S("pp_modes", "pp_workspaces", "pp_workflows", "pp_skills", "pp_slash", "pp_understand", "chat", "ctx",
-                        "rollback", "bobcoins", "cfi_quickstart", "cfi_deploy", "cfi_actions", "mcp_what", "custom_modes", "skills", "cl_wrkptfgrp", "cl_crtbndcl"))
+                        "rollback", "bobcoins", "cfi_quickstart", "cfi_deploy", "cfi_actions", "mcp_what", "custom_modes", "skills", "cl_wrkptfgrp", "cl_crtbndcl", "vite", "react_learn", "node_test"))
     write_page(f, page(f, "Words list", "A", "g", body, srcs=srcs, desc="Short meanings for the words used in the workshop pages.",
                        short="Words list"))
 

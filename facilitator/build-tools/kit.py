@@ -256,7 +256,7 @@ OFFICIAL_CASES = [
     ("Odd but real", 100, -50, "N", 20, "0", "A negative receipt is not checked. No bonus. 10 to pay = 1 hour."),
 ]
 
-# The cars that the CL test program checks on the IBM i (a short list, see the Lab 2 prompt).
+# The cars that the Node.js tests check in Lab 3 (a short list, see the Lab 3 prompt).
 TEST_CARS = [(130, 0, "N"), (90, 0, "N"), (91, 0, "N"), (700, 0, "S"), (1440, 0, "S"), (250, 800, "G"), (60, 0, "X")]
 
 
@@ -291,15 +291,19 @@ AGENTS_MD = """# Rules for Bob in this practice project
 
 This folder is a practice project for a workshop. The program is PARKFEE, the car park fee program of Demo Mall.
 
-- The old RPG program is `rpg/parkfee.rpgle`. Change it only after I have approved a diff.
-- Change only what I ask. Keep the fixed-format columns exactly as they are. Do not convert it to free-format.
-- Write documents in `docs/`. Write CL test programs in `cl/`.
-- Build with the project actions in `.vscode/actions.json`. Compile only into my current library.
-- Never delete or replace an object that you did not create in this task.
+- The old RPG program is `rpg/parkfee.rpgle`. Never change it.
+- Change only what I ask. Show me a diff before you save.
+- New code goes in `api/` (a Node.js service, no packages) and `web/` (a React page, built with Vite).
+  Write documents in `docs/`.
 - The official tariff is in the MCP server `mall-tariff`. If a program, a document and the tariff disagree,
   tell me. The tariff is right.
-- The IBM i system is IBM i 7.4. Use only features that work on 7.4.
-- Use simple English and short sentences.
+- Write tests with the Node.js test runner (`node:test`). Get every wanted value from the tool `official_fee`.
+  Never guess a wanted value.
+- Do not install a package that I did not ask for.
+- To build the old program on the IBM i, use the project actions in `.vscode/actions.json`.
+  Compile only into my current library. The IBM i system is IBM i 7.4.
+- Never delete or replace an object that you did not create in this task.
+- Use simple names, short comments and simple English.
 - If you are not sure, ask a question. Do not guess.
 """
 
@@ -308,16 +312,18 @@ README_KIT = """PRACTICE PROJECT FOR THE BOB WORKSHOP
 1. Open this folder in Bob:  File > Open Folder.
 2. Follow the workshop pages.
 
-rpg/       the old RPG program PARKFEE
+rpg/       the old RPG program PARKFEE (nobody changes it)
 mcp/       a small tool server with the official tariff (Bob talks to it with MCP)
 .vscode/   compile actions for Code for IBM i and Bob
 .bob/      rules that Bob follows in this project (the same text is in AGENTS.md)
-cl/        Bob writes a CL test program here
 docs/      Bob writes documents here
+api/       Bob writes the Node.js service here (Lab 3)
+web/       Bob writes the React page here (Lab 3)
 """
 
-README_CL = "Bob writes the CL test program here (cl/parktest.clle).\n"
 README_DOCS = "Documents made by Bob go in this folder.\n"
+README_API = "Bob writes the Node.js fee service here (Lab 3).\n"
+README_WEB = "Bob writes the React page here (Lab 3).\n"
 
 
 def write(path, text):
@@ -336,8 +342,8 @@ def kit_files(kit):
 
 
 EXPECTED_KIT = sorted([
-    ".bob/rules/01-project-rules.md", ".vscode/actions.json", "AGENTS.md", "README.txt", "cl/README.txt", "docs/README.txt",
-    "mcp/mall-tariff/server.js", "rpg/parkfee.rpgle",
+    ".bob/rules/01-project-rules.md", ".vscode/actions.json", "AGENTS.md", "README.txt", "api/README.txt", "docs/README.txt",
+    "mcp/mall-tariff/server.js", "rpg/parkfee.rpgle", "web/README.txt",
 ])
 
 
@@ -354,8 +360,9 @@ def build(root):
     write(os.path.join(kit, "AGENTS.md"), AGENTS_MD)
     write(os.path.join(kit, ".bob", "rules", "01-project-rules.md"), AGENTS_MD)  # Bob loads .bob/rules for every mode
     write(os.path.join(kit, "README.txt"), README_KIT)
-    write(os.path.join(kit, "cl", "README.txt"), README_CL)
     write(os.path.join(kit, "docs", "README.txt"), README_DOCS)
+    write(os.path.join(kit, "api", "README.txt"), README_API)
+    write(os.path.join(kit, "web", "README.txt"), README_WEB)
     for rel in (".vscode/actions.json", "mcp/mall-tariff/server.js"):
         src = os.path.join(KIT_SRC, *rel.split("/"))
         dst = os.path.join(kit, *rel.split("/"))
@@ -658,7 +665,7 @@ def server_is_harmless():
     return bad
 
 
-def verify(root):
+def verify(root, with_web=False):
     kit = os.path.join(root, "facilitator", "master", "workshop-files")
     ok = True
 
@@ -703,7 +710,7 @@ def verify(root):
     print("story car (130 min, no receipt, N): RPG now", story, "| official", official_via_server([(130, 0, "N")])[0])
     ok &= story == (40, "0")
 
-    # the test cars used in Lab 2
+    # the test cars used in Lab 3
     print("test cars:")
     off = official_via_server(TEST_CARS)
     for car, o in zip(TEST_CARS, off):
@@ -737,61 +744,16 @@ def verify(root):
     print("actions.json parses, ILE actions with deployFirst:", "OK" if a_ok else "PROBLEM")
     ok &= a_ok
 
-    ok &= verify_reference(root, lines)
+    ok &= verify_reference(root, lines, with_web)
 
     print("ALL OK" if ok else "PROBLEMS FOUND")
     return 0 if ok else 1
 
 
-def verify_reference(root, rpg_lines):
-    """Checks of the files that the pages show: the CL test program, the skill, the mode, the MCP settings."""
+def verify_reference(root, rpg_lines, with_web=False):
+    """Checks of the files that the pages show: skill, mode, MCP settings and the Node.js and React reference solution."""
     ref = os.path.join(root, "facilitator", "master", "reference")
     ok = True
-
-    # CL test program: same types as the PARKFEE parameters, one CHECK per test car, wanted values = official tariff
-    cl = open(os.path.join(ref, "parktest.clle"), encoding="ascii").read()
-    probs = []
-    d = {}
-    for ln in rpg_lines:
-        m = re.match(r"^     D(\w+)\s+S\s+(\d+)(\w)\s*(\d*)", ln)
-        if m:
-            d[m.group(1)] = (m.group(3), int(m.group(2)), int(m.group(4) or 0))
-    want = {"MINS": ("*DEC", 5, 0), "RCPT": ("*DEC", 9, 2), "MEMBR": ("*CHAR", 1, None), "FEE": ("*DEC", 5, 0), "RTNCD": ("*CHAR", 1, None)}
-    for name, (t, ln_, dec) in want.items():
-        m = re.search(r"DCL VAR\(&%s\)\s+TYPE\((\*\w+)\)\s+LEN\((\d+)(?: (\d+))?\)" % name, cl)
-        if not m:
-            probs.append(f"CL: no DCL for {name}")
-            continue
-        got = (m.group(1), int(m.group(2)), int(m.group(3)) if m.group(3) else None)
-        if got != (t, ln_, dec):
-            probs.append(f"CL: {name} declared {got}, wanted {(t, ln_, dec)}")
-        rt, rl, rd = d[name]
-        if (rt, rl) != ({"*DEC": "P", "*CHAR": "A"}[t], ln_) or (dec is not None and rd != dec):
-            probs.append(f"CL: {name} differs from the D-spec of PARKFEE: {d[name]}")
-    blocks = re.findall(r"CHGVAR VAR\(&MINS\)\s+VALUE\((-?\d+)\)\s+CHGVAR VAR\(&RCPT\)\s+VALUE\(([\d.]+)\)\s+"
-                        r"CHGVAR VAR\(&MEMBR\)\s+VALUE\('(\w)'\)\s+CHGVAR VAR\(&WANTFEE\)\s+VALUE\((\d+)\)\s+"
-                        r"CHGVAR VAR\(&WANTRC\)\s+VALUE\('(\w)'\)\s+CALLSUBR SUBR\(CHECK\)", cl)
-    cars = [(int(a), float(b), c) for a, b, c, _, _ in blocks]
-    if cars != [(m, float(r), mem) for m, r, mem in TEST_CARS]:
-        probs.append(f"CL: test cars {cars} differ from TEST_CARS")
-    wanted = [(int(e), f) for _, _, _, e, f in blocks]
-    off = official_via_server(TEST_CARS)
-    if wanted != off:
-        probs.append(f"CL: wanted values {wanted} differ from the official tariff {off}")
-    for kw in ("CALLSUBR SUBR(CHECK)", "ENDSUBR", "ENDPGM", "CALL PGM(PARKFEE)", "TOPGMQ(*EXT)"):
-        if kw not in cl:
-            probs.append("CL: missing " + kw)
-    subr_at = re.search(r"^\s+SUBR SUBR\(CHECK\)", cl, re.M).start()
-    if cl.index("RETURN") > subr_at or cl.index("ENDSUBR") > cl.index("ENDPGM"):
-        probs.append("CL: subroutine must come after RETURN and before ENDPGM")
-    if any(len(x) > 80 for x in cl.split("\n")):
-        probs.append("CL: a line is longer than 80 characters")
-    # every message fits the 76 characters that the display shows
-    sample = "PASS 00130 min N fee 00020 0 want 00020 0"
-    if len(sample) > 76:
-        probs.append("CL: message too long")
-    print("reference CL test program (types, cars, wanted values):", "OK" if not probs else probs)
-    ok &= not probs
 
     # skill
     sk = open(os.path.join(ref, "change-note-SKILL.md"), encoding="ascii").read()
@@ -820,6 +782,145 @@ def verify_reference(root, rpg_lines):
     j_ok = srv["command"] == "node" and srv["args"][0].endswith("mcp/mall-tariff/server.js") and "alwaysAllow" not in srv
     print("mcp.json (no auto-approve):", "OK" if j_ok else "PROBLEM")
     ok &= j_ok
+
+    ok &= verify_modern(root, with_web)
+    return ok
+
+
+def run(cmd, cwd, env=None, timeout=180):
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
+
+
+def verify_modern(root, with_web=False):
+    """The reference solution of Lab 3: a Node.js fee service and a React page."""
+    ref = os.path.join(root, "facilitator", "master", "reference", "modern")
+    ok = True
+    rpg_now = None  # filled below
+    with tempfile.TemporaryDirectory() as tmp:
+        work = os.path.join(tmp, "modern")
+        shutil.copytree(ref, work)
+        api = os.path.join(work, "api")
+
+        # every file is plain ASCII (the files go on screen and into the zip of the facilitator)
+        bad = []
+        for base, _, names in os.walk(ref):
+            for n in names:
+                data = open(os.path.join(base, n), "rb").read()
+                if any(b > 127 for b in data):
+                    bad.append(n)
+        print("reference solution files are plain ASCII:", "OK" if not bad else bad)
+        ok &= not bad
+
+        # 1. fee.js against the 24 hand-worked official cases
+        js = "import {calculateFee} from '" + os.path.join(api, "fee.js") + "';"
+        js += "const c=JSON.parse(process.argv[1]);console.log(JSON.stringify(c.map(x=>calculateFee({minutes:x[0],receipt:x[1],member:x[2]}))));"
+        cases = [[m, r, mem] for _, m, r, mem, _, _, _ in OFFICIAL_CASES]
+        out = run(["node", "--input-type=module", "-e", js, json.dumps(cases)], api)
+        if out.returncode != 0:
+            print("  fee.js failed to run:", out.stderr[:300])
+            ok = False
+        else:
+            got = [(x["fee"], x["returnCode"]) for x in json.loads(out.stdout)]
+            badc = [(c[:4], g) for c, g in zip(OFFICIAL_CASES, got) if g != (c[4], c[5])]
+            for c, g in badc:
+                print("  fee.js MISMATCH", c, g)
+            print(f"fee.js vs hand-worked official tariff: {len(OFFICIAL_CASES) - len(badc)}/{len(OFFICIAL_CASES)} match")
+            ok &= not badc
+
+        # 2. the test file: wanted values are the official ones, for the same cars as TEST_CARS
+        t = open(os.path.join(api, "test", "fee.test.js"), encoding="ascii").read()
+        rows = re.findall(r"^\s+\[(-?\d+), ([\d.]+), '(\w)', (\d+), '(\w)'\],$", t, re.M)
+        cars = [(int(a), float(b), c) for a, b, c, _, _ in rows]
+        wanted = [(int(d), e) for _, _, _, d, e in rows]
+        off = official_via_server(TEST_CARS)
+        t_ok = cars == [(m, float(r), mem) for m, r, mem in TEST_CARS] and wanted == off
+        print("fee.test.js: same cars as TEST_CARS, wanted values = official tariff:", "OK" if t_ok else (cars, wanted, off))
+        ok &= t_ok
+
+        # 3. tests first: without fee.js the test run must fail
+        hold = os.path.join(api, "fee.js")
+        os.rename(hold, hold + ".off")
+        red = run(["node", "--test"], api)
+        os.rename(hold + ".off", hold)
+        r_ok = red.returncode != 0 and ("ERR_MODULE_NOT_FOUND" in red.stdout + red.stderr)
+        print("tests without fee.js fail (module not found):", "OK" if r_ok else (red.returncode, (red.stdout + red.stderr)[:200]))
+        ok &= r_ok
+
+        # 4. with fee.js: all tests pass
+        green = run(["node", "--test"], api)
+        g_ok = green.returncode == 0 and re.search(r"^. pass %d$" % len(TEST_CARS), green.stdout, re.M) is not None
+        print(f"node --test with fee.js: {'OK' if g_ok else 'PROBLEM'} ({len(TEST_CARS)} tests)")
+        ok &= g_ok
+
+        # 5. if the move copies the RPG numbers (60 and 200), exactly the same cars fail as in the RPG
+        src = open(hold, encoding="ascii").read()
+        assert "const FREE_MINUTES = 90;" in src and "const MAX_FEE = 250;" in src
+        open(hold, "w", encoding="ascii").write(src.replace("FREE_MINUTES = 90", "FREE_MINUTES = 60").replace("MAX_FEE = 250", "MAX_FEE = 200"))
+        copy = run(["node", "--test", "--test-reporter=tap"], api)
+        failed = len(re.findall(r"^not ok ", copy.stdout, re.M))
+        open(hold, "w", encoding="ascii").write(src)
+        lines = open(os.path.join(root, "facilitator", "master", "workshop-files", "rpg", "parkfee.rpgle"), encoding="ascii").read().split("\n")
+        it = Interp([x for x in lines if x != ""] if lines[-1] == "" else lines)
+        want_fail = sum(1 for car, o in zip(TEST_CARS, off) if it.run(*car) != o)
+        c_ok = failed == want_fail == 5
+        print(f"copying the RPG numbers (60 and 200): {failed} tests fail, the RPG itself fails {want_fail}:", "OK" if c_ok else "PROBLEM")
+        ok &= c_ok
+
+        # 6. the HTTP service
+        port = 3900 + os.getpid() % 90
+        env = dict(os.environ, PORT=str(port))
+        proc = subprocess.Popen(["node", "server.js"], cwd=api, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            import time
+            import urllib.error
+            import urllib.request
+            time.sleep(1.0)
+
+            def get(q):
+                try:
+                    with urllib.request.urlopen(f"http://127.0.0.1:{port}{q}", timeout=5) as r:
+                        return r.status, json.loads(r.read())
+                except urllib.error.HTTPError as e:
+                    return e.code, json.loads(e.read())
+
+            probs = []
+            for (m, r, mem), (fee, code) in zip(TEST_CARS, off):
+                st, body = get(f"/api/fee?minutes={m}&receipt={r:g}&member={mem}")
+                if body != {"fee": fee, "returnCode": code} or st != (200 if code == "0" else 400):
+                    probs.append((m, r, mem, st, body))
+            for q in ("/api/fee?minutes=&member=N", "/api/fee?minutes=abc&member=N", "/api/fee?member=N", "/api/fee?minutes=5&member=n"):
+                st, body = get(q)
+                if st != 400 or body != {"fee": 0, "returnCode": "E"}:
+                    probs.append((q, st, body))
+            st, body = get("/nope")
+            if st != 404:
+                probs.append(("/nope", st))
+            print("HTTP service: 7 test cars, bad input gives 400, other paths 404:", "OK" if not probs else probs)
+            ok &= not probs
+        finally:
+            proc.kill()
+            proc.wait()
+
+        # 7. the React page: files and settings
+        web = os.path.join(work, "web")
+        pj = json.load(open(os.path.join(web, "package.json"), encoding="ascii"))
+        vc = open(os.path.join(web, "vite.config.js"), encoding="ascii").read()
+        app = open(os.path.join(web, "src", "App.jsx"), encoding="ascii").read()
+        w_ok = (sorted(pj["dependencies"]) == ["react", "react-dom"] and sorted(pj["devDependencies"]) == ["@vitejs/plugin-react", "vite"]
+                and "'/api': 'http://localhost:3001'" in vc and "/api/fee?" in app and "returnCode" in app)
+        print("React page files (packages, proxy to port 3001, calls /api/fee):", "OK" if w_ok else "PROBLEM")
+        ok &= w_ok
+        if with_web:
+            if not shutil.which("npm"):
+                print("  npm not found: React build skipped")
+            else:
+                inst = run(["npm", "install", "--no-audit", "--no-fund"], web, timeout=300)
+                bld = run(["npm", "run", "build"], web, timeout=300) if inst.returncode == 0 else inst
+                b_ok = inst.returncode == 0 and bld.returncode == 0 and os.path.exists(os.path.join(web, "dist", "index.html"))
+                print("React page: npm install and npm run build:", "OK" if b_ok else (inst.stderr + bld.stderr)[:300])
+                ok &= b_ok
+        else:
+            print("  (React build not run. Use:  kit.py verify . web)")
     return ok
 
 
@@ -827,6 +928,6 @@ if __name__ == "__main__":
     if len(sys.argv) >= 3 and sys.argv[1] == "build":
         build(sys.argv[2])
     elif len(sys.argv) >= 3 and sys.argv[1] == "verify":
-        sys.exit(verify(sys.argv[2]))
+        sys.exit(verify(sys.argv[2], len(sys.argv) > 3 and sys.argv[3] == "web"))
     else:
         sys.exit(__doc__)

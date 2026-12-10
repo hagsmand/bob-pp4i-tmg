@@ -64,7 +64,7 @@ def build():
         4, "The driver's car", 2,
         "<p>Now go back to the story.</p>" + prompt(P.L2_STORY),
         see="<p>The tool says <strong>20 baht</strong>. The program says <strong>40 baht</strong>. "
-            "The official tariff is the sign at the gate, so the driver is right. Lab 3 fixes the program.</p>",
+            "The official tariff is the sign at the gate, so the driver is right. Lab 3 moves the program to Node.js, and the tariff becomes the law of the new code.</p>",
     )
 
     s5 = step(

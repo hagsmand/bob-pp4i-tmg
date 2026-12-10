@@ -12,7 +12,7 @@ def index():
         '<ol>'
         f'<li><a href="{lib.rel(f, "lab-1-modes.html")}"><strong>Find out</strong> why the driver paid 40 baht. Bob reads the program for you.</a></li>'
         f'<li><a href="{lib.rel(f, "lab-2-skills-mcp.html")}"><strong>Teach Bob</strong> your way of working: a tool, a role and a recipe.</a></li>'
-        f'<li><a href="{lib.rel(f, "lab-3-build-deploy.html")}"><strong>Fix the program</strong>, build it on the IBM i, deploy it and test it.</a></li>'
+        f'<li><a href="{lib.rel(f, "lab-3-modernize.html")}"><strong>Move the program</strong> to Node.js and React, and test it.</a></li>'
         '</ol>'
     )
     ideas = (
@@ -30,7 +30,7 @@ def index():
         '<ol>'
         '<li><strong>Read before you approve.</strong> Bob can be wrong. IBM says: do not assume AI output is correct or safe.</li>'
         '<li><strong>Never type a password or a secret key</strong> in a prompt or in a settings file.</li>'
-        '<li><strong>Build only in your own library.</strong> Do not touch real company libraries today.</li>'
+        '<li><strong>Work only in the practice folder.</strong> Do not touch real company code or libraries today.</li>'
         '<li><strong>Keep Edit and Execute on manual approval.</strong> Auto-approve skips your check.</li>'
         '<li><strong>Ask for help early.</strong> Stuck for 3 minutes? Ask.</li>'
         '</ol>',
@@ -41,14 +41,14 @@ def index():
         + linkcard(f, "setup.html", "G", "g", "Setup check", "Open the files. Connect to IBM i. Say hello to Bob.", "10 min")
         + linkcard(f, "lab-1-modes.html", "1", "1", "Lab 1: Meet Bob's modes", "Ask mode, IBM i Developer mode, a slash command and a workflow.", "30 min")
         + linkcard(f, "lab-2-skills-mcp.html", "2", "2", "Lab 2: Teach Bob your way", "Connect an MCP server. Make a custom mode and a skill.", "25 min")
-        + linkcard(f, "lab-3-build-deploy.html", "3", "3", "Lab 3: Change, build, deploy, test", "Plan a fix, build it on the IBM i, test it, write the note.", "30 min")
+        + linkcard(f, "lab-3-modernize.html", "3", "3", "Lab 3: From RPG to Node.js and React", "Plan, write tests, move the rules to Node.js, make a React page.", "30 min")
         + linkcard(f, "wrap-up.html", "R", "r", "Wrap-up", "Safe use, a cheat sheet and next steps.", "5 min")
         + linkcard(f, "glossary.html", "A", "g", "Words list", "Short meanings of the words in these pages.", "")
         + "</ul>"
     )
     body = "".join([
         hero("G", "g", "Bob for IBM i: a hands-on workshop",
-             "In two hours you will use IBM Bob's modes, skills and tools to find a fault, fix it, build it on an IBM i and test it. "
+             "In two hours you will use IBM Bob's modes, skills and tools to find a fault, then move the old program to Node.js and React and test it. "
              "You do not need to know RPG. You do not need to write code.",
              [("Time", "2 hours"), ("Level", "No RPG, no AI editor skills needed"), ("Program", "PARKFEE, a car park fee program"),
               ("You need", "A laptop with Bob, Node.js, and a link to a test IBM i")]),
@@ -79,7 +79,7 @@ def index():
     ])
     srcs = sources(f, S("pp_overview", "pp_modes", "modes", "skills", "mcp_what", "sec_gen", "auto"))
     write_page(f, page(f, "Start here", "G", "g", body,
-                       desc="A two hour hands-on workshop for IBM Bob Premium Package for i: modes, skills, MCP, build and deploy.",
+                       desc="A two hour hands-on workshop for IBM Bob Premium Package for i: modes, skills, MCP and moving legacy code to Node.js and React.",
                        srcs=srcs, short="Start here"))
 
 
@@ -99,9 +99,9 @@ def before():
                "Premium Package for i, click <em>Install</em>. " + link("pkg_index", "How it works") + "."),
         ("b7", "<strong>Check the extensions.</strong> Open <em>Extensions</em> in Bob. Look for: Code for IBM i, Db2 for IBM i, "
                "RPGLE, CLLE, IBM i Testing and IBMi Languages. The package installs them for you."),
-        ("b8", "<strong>Install Node.js.</strong> The MCP server in Lab 2 runs on it. Get an LTS version (long-term support) from " + link("nodejs", "nodejs.org") + ". "
+        ("b8", "<strong>Install Node.js.</strong> The MCP server in Lab 2 and the new web service and page in Lab 3 run on it. Get an LTS version (long-term support) from " + link("nodejs", "nodejs.org") + ". "
                "When this page was made, the LTS versions were 22, 24 and 26. Then open a terminal and type "
-               "<code>node --version</code>. You should see <code>v22</code> or a higher number."),
+               "<code>node --version</code>. You should see <code>v22.12</code> or a higher number."),
         ("b9", "<strong>Connect to the test IBM i.</strong> Your admin gives you the host name, your user name and a password or key. "
                "See " + link("cfi_quickstart", "Code for IBM i: Quick start") + "."),
         ("b10", "<strong>Use a current Bob version.</strong> The package needs Bob IDE 2.0.0 or higher. "
@@ -118,8 +118,8 @@ def before():
         ("a5", "<strong>User QSSHD</strong> must be enabled. If your <code>sshd_config</code> uses AllowUsers, DenyUsers, AllowGroups or "
                "DenyGroups, each workshop user must be allowed."),
         ("a6", "<strong>One user profile per person, with the fewest rights.</strong> Bob can do anything the profile can do. "
-               "IBM says to use least privilege. Each person needs the right to create a library and to compile (the compilers must be installed: ILE RPG and ILE CL)."),
-        ("a9", "<strong>One empty library per person, or the right to make one.</strong> Lab 3 builds into a library called <code>WS01</code>, <code>WS02</code> and so on. Give each person a name. Check that <code>PARKFEE</code> and <code>PARKTEST</code> are not in the library list of the profile."),
+               "IBM says to use least privilege. The labs read and explain code on the IBM i. They do not need the right to create objects."),
+        ("a9", "<strong>Optional: one empty library per person.</strong> Only if you want to show the IBM i build at the end of Lab 3. Then each person needs a library such as <code>WS01</code>, the right to create objects in it, and the ILE RPG compiler on the system."),
         ("a7", "<strong>Own temporary library per person.</strong> Code for IBM i keeps temporary objects in a library. The default is ILEDITOR, "
                "shared with other users. IBM says a personal library, closed to other users, is safer."),
         ("a8", "<strong>Do one dry run.</strong> Connect one laptop, open the practice files and ask Bob one question. "
@@ -165,7 +165,7 @@ def setup():
     S1 = step(
         1, "Get the practice files", 2,
         "<p>Download <a href=\"files/workshop-files.zip\">workshop-files.zip</a>, or copy it from your facilitator. Unzip it.</p>",
-        see="<p>A folder named <code>workshop-files</code>. It holds the folders <code>rpg</code>, <code>mcp</code>, <code>cl</code>, <code>docs</code>, <code>.vscode</code> and <code>.bob</code>, "
+        see="<p>A folder named <code>workshop-files</code>. It holds the folders <code>rpg</code>, <code>mcp</code>, <code>api</code>, <code>web</code>, <code>docs</code>, <code>.vscode</code> and <code>.bob</code>, "
             "and the files <code>AGENTS.md</code> and <code>README.txt</code>. Some folders start with a dot. Your file manager may hide them. That is fine.</p>",
         stuck="<p>No zip tool? Ask your facilitator for the folder on a USB stick.</p>",
     )
@@ -173,7 +173,7 @@ def setup():
         2, "Open the folder in Bob", 1,
         "<p>In Bob, choose <em>File</em>, then <em>Open Folder</em>. Pick <code>workshop-files</code>.</p>"
         "<p>If Bob asks <em>Do you trust the authors of the files in the folder?</em>, click <em>Yes, I trust the authors</em>.</p>",
-        see="<p>The Explorer on the left shows <code>rpg</code>, <code>mcp</code>, <code>cl</code> and <code>docs</code>.</p>",
+        see="<p>The Explorer on the left shows <code>rpg</code>, <code>mcp</code>, <code>api</code>, <code>web</code> and <code>docs</code>.</p>",
     )
     S3 = step(
         3, "Connect to your IBM i", 2,
@@ -219,9 +219,9 @@ def setup():
     )
     S8 = step(
         8, "Check Node.js", 1,
-        "<p>Lab 2 runs a small tool server on your laptop. It needs Node.js. Open a terminal on your laptop (Terminal on a Mac, PowerShell on Windows). Type this and press Enter.</p>"
-        + code("node --version", copy=True),
-        see="<p>A version number that starts with <code>v22</code> or higher, for example <code>v24.1.0</code>.</p>",
+        "<p>Lab 2 runs a small tool server on your laptop, and Lab 3 runs a web service and a web page. All need Node.js. Open a terminal on your laptop (Terminal on a Mac, PowerShell on Windows). Type this and press Enter.</p>"
+        + code("node --version\nnpm --version", copy=True),
+        see="<p>Two version numbers. The first starts with <code>v22.12</code> or higher, for example <code>v24.1.0</code>. The second is the version of <code>npm</code>, which comes with Node.js. The Vite tool in Lab 3 needs Node.js 20.19 or newer, or 22.12 or newer.</p>",
         stuck="<p><em>command not found</em> means Node.js is not installed. Get it from " + link("nodejs", "nodejs.org") + " and open a new terminal.</p>",
     )
     body = "".join([

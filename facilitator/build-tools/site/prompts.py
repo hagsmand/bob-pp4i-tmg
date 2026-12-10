@@ -51,57 +51,68 @@ L2_AUDITOR_CHECK = """Use the official_fee tool for these three cars and show th
 2. 700 minutes, receipt 0, member S
 3. 250 minutes, receipt 800, member G"""
 
-# ---- Lab 3: change, build, deploy, test ------------------------------------
-L3_LIB = """Create a library named WS01 with type *TEST and the text 'Bob workshop'.
-Then make WS01 my current library. Keep the rest of my library list.
-Show me each command before you run it."""
-
-L3_PLAN = """Make a plan to change PARKFEE so that it follows the official tariff from the mall-tariff tool.
-Read @/rpg/parkfee.rpgle and call get_tariff. Find the smallest change.
-Write the plan to docs/fix-plan.md. It must say:
-1. Which lines change, and from what to what, in business words.
-2. Which objects to rebuild, and in which order.
-3. How we will test it.
-Do not change any other file."""
+# ---- Lab 3: from RPG to Node.js and React ----------------------------------
+L3_PLAN = """Plan how to move the program PARKFEE from RPG to Node.js and React.
+Read @/rpg/parkfee.rpgle and call get_tariff.
+Write the plan to docs/move-plan.md. It must have three parts:
+1. A table of the rules: Rule | What the program does | What the official tariff says | Same?
+2. The files to make: api/fee.js (the fee rules), api/server.js (a small web service on port 3001),
+   api/test/fee.test.js (tests) and web/ (a React page).
+3. The order of work: tests first, then the rules, then the service, then the page.
+Do not write any code. Do not change any file except docs/move-plan.md."""
 
 
 def _cars():
     return "\n".join(f"{i}. {m} minutes, receipt {r:g}, member {mem}" for i, (m, r, mem) in enumerate(kit.TEST_CARS, 1))
 
 
-L3_TEST = f"""Write a CL program in cl/parktest.clle. It calls the program PARKFEE for these {len(kit.TEST_CARS)} cars:
+L3_TESTS = f"""Read @/docs/move-plan.md. Write the tests first.
+Make api/package.json with "type": "module" and the script "test": "node --test". No packages.
+Write api/test/fee.test.js with the Node.js test runner (node:test and node:assert/strict).
+It imports {{ calculateFee }} from '../fee.js'. The function takes {{ minutes, receipt, member }}
+and returns {{ fee, returnCode }}.
+Test these {len(kit.TEST_CARS)} cars. Get the wanted fee and returnCode of each car from the official_fee tool.
+A bad member code gives returnCode E.
 {_cars()}
-For each car, get the right fee and return code from the official_fee tool.
-Compare them with what PARKFEE gives. Send one message for each car with SNDPGMMSG and TOPGMQ(*EXT).
-The message starts with PASS or FAIL and shows the minutes, the member code, the fee and the wanted fee.
-Declare the variables for the CALL with the same types and sizes as the parameters of PARKFEE.
-Do not compile anything yet."""
+Do not write fee.js yet. Then run npm test in the api folder and show me the result."""
 
-L3_BUILD_RED = """Build with the project actions from .vscode/actions.json, in this order:
-1. rpg/parkfee.rpgle  2. cl/parktest.clle
-Use get_compile_actions to find them. Compile into my current library.
-Stop if a step fails and show me the error.
-Then run CALL PGM(PARKTEST) and show me every PASS and FAIL message."""
+L3_MOVE = """Now write api/fee.js. Move the rules of @/rpg/parkfee.rpgle to Node.js.
+Export calculateFee({ minutes, receipt, member }). It returns { fee, returnCode }.
+Copy the program exactly as it is today. Use the numbers of the program, even where they differ from the tariff.
+Do not fix anything yet. Bad input gives { fee: 0, returnCode: 'E' }, like the program.
+Use ES modules and short comments in plain English. Do not install any package.
+Then run npm test in the api folder and show me the result."""
 
-L3_FIX = """Do the plan in @/docs/fix-plan.md.
-Change only what the plan says. Keep the columns of the fixed-format lines exactly.
-Show me the diff. Do not save or compile anything until I approve."""
+L3_FIX = """Explain in two sentences, in business words, why the failing tests fail.
+Then call get_tariff. Make the smallest change in @/api/fee.js so that the code follows the official tariff.
+Show me the diff before you save. Then run npm test again."""
 
-L3_APPROVE = """I approve this diff. Save @/rpg/parkfee.rpgle, but do not compile it yet."""
+L3_SERVICE = """Write api/server.js. It is a small web service. Use the Node.js http module and calculateFee from @/api/fee.js.
+No packages. GET /api/fee?minutes=130&receipt=0&member=N answers JSON like {"fee":20,"returnCode":"0"} with status 200.
+Bad input answers {"fee":0,"returnCode":"E"} with status 400. Any other path answers status 404.
+Use port 3001. Add the script "start": "node server.js" to api/package.json.
+Do not start the service. I will start it."""
 
-L3_BUILD_GREEN = """Rebuild only PARKFEE with its project action. Then run CALL PGM(PARKTEST) again.
-Show me every PASS and FAIL message. Stop if a step fails."""
+L3_WEB = """Make a React page for the fee service in the folder web/. Use Vite and plain JavaScript, not TypeScript.
+Do not use npm create or any tool that asks questions. Write the files yourself:
+web/package.json (only these packages: react, react-dom, vite, @vitejs/plugin-react; scripts dev and build),
+web/vite.config.js (the react plugin, and a proxy that sends /api to http://localhost:3001),
+web/index.html, web/src/main.jsx and web/src/App.jsx.
+The page has a form: Minutes parked, Shop receipts (baht), Member (No card is N, Silver is S, Gold is G).
+The button says Show my fee. It calls /api/fee and shows the fee in baht, or Free when the fee is 0.
+When the answer is an error, it shows a short message in plain English.
+Do not run npm install yet."""
 
-L3_NOTE = """/change-note Write the change note for the fee change we just made."""
+L3_INSTALL = """Run npm install in the web folder. Show me the result. Do not start anything."""
 
-L3_CHECK = """List every file you changed in this task, and every object in my current library that you created or rebuilt.
-Show the object type and the time of the last change. Do not change anything."""
+L3_NOTE = """/change-note Write the change note for the move of PARKFEE to Node.js and React."""
 
-L3_COMPILE_ERR = """The compile failed. Show me the first error message and the line it points to.
-Explain it in business words. Propose the smallest fix. Do not save until I approve."""
+L3_EXTRA_README = """Write docs/RUN.md. It says in five short steps how to start the service and the React page. Use simple English.
+Do not change any other file."""
 
-L3_TEST_NO_MSG = """You cannot see the PASS and FAIL messages. Read the job log of the job that ran PARKTEST, with SQL.
-Show only the messages from PARKTEST."""
+L3_EXTRA_BUILD = """Build @/rpg/parkfee.rpgle on the IBM i with its project action from .vscode/actions.json.
+Use get_compile_actions to find it. Compile into my current library.
+Show me each command before you run it. Stop if a step fails and show me the error."""
 
 ALL = {k: v for k, v in globals().items() if k.isupper() and isinstance(v, str)}
 
@@ -110,7 +121,7 @@ def check():
     """Fail the build if a prompt points to a file that does not exist or the test cars drift from the kit."""
     problems = []
     kitdir = lib.os.path.join(lib.MASTER, "workshop-files")
-    made_by_bob = ("docs/", "cl/parktest.clle")
+    made_by_bob = ("docs/", "api/", "web/")
     for name, text in ALL.items():
         for m in re.finditer(r"@/([A-Za-z0-9_./-]+)", text):
             path = m.group(1).rstrip(".")
@@ -123,9 +134,9 @@ def check():
                 problems.append(f"{name}: line longer than 120 characters")
     if not lib.os.path.exists(lib.os.path.join(kitdir, L1_REVIEW_PATH)):
         problems.append("L1_REVIEW_PATH does not exist")
-    n = len(re.findall(r"^\d+\. \d+ minutes", L3_TEST, re.M))
+    n = len(re.findall(r"^\d+\. \d+ minutes", L3_TESTS, re.M))
     if n != len(kit.TEST_CARS):
-        problems.append("L3_TEST car list differs from the kit")
+        problems.append("L3_TESTS car list differs from the kit")
     return problems
 
 

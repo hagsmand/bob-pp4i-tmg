@@ -109,7 +109,7 @@ def check_pages():
 
 def check_agenda():
     # agenda minutes and per-page step minutes must agree
-    want = {"lab-1-modes.html": 30, "lab-2-skills-mcp.html": 25, "lab-3-build-deploy.html": 30}
+    want = {"lab-1-modes.html": 30, "lab-2-skills-mcp.html": 25, "lab-3-modernize.html": 30}
     for f, w in want.items():
         h = open(os.path.join(ROOT, f), encoding="utf-8").read()
         got = sum(int(x) for x in re.findall(r'class="mins">(\d+) min', h))

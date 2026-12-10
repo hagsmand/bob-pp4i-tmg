@@ -27,7 +27,7 @@ PARTICIPANT_PAGES = [
     ("setup.html", "G", "g", "Setup check", "10 min"),
     ("lab-1-modes.html", "1", "1", "Lab 1: Meet Bob's modes", "30 min"),
     ("lab-2-skills-mcp.html", "2", "2", "Lab 2: Teach Bob your way", "25 min"),
-    ("lab-3-build-deploy.html", "3", "3", "Lab 3: Change, build, deploy, test", "30 min"),
+    ("lab-3-modernize.html", "3", "3", "Lab 3: From RPG to Node.js and React", "30 min"),
     ("wrap-up.html", "R", "r", "Wrap-up", "5 min"),
     ("glossary.html", "A", "g", "Words list", ""),
 ]
@@ -48,7 +48,7 @@ AGENDA = [
     ("0:20", "1", "1", "Meet Bob's modes", "Ask, IBM i Developer, rules, a slash command and a workflow.", "lab-1-modes.html", "30 min"),
     ("0:50", "P", "g", "Break", "Stand up. Drink some water.", None, "5 min"),
     ("0:55", "2", "2", "Teach Bob your way", "Connect an MCP server. Make a custom mode and a skill.", "lab-2-skills-mcp.html", "25 min"),
-    ("1:20", "3", "3", "Change, build, deploy, test", "Plan, change, compile on the IBM i, test, write the note.", "lab-3-build-deploy.html", "30 min"),
+    ("1:20", "3", "3", "From RPG to Node.js and React", "Plan, tests first, move the rules, a service and a page.", "lab-3-modernize.html", "30 min"),
     ("1:50", "R", "r", "Wrap-up", "What you did. Safe use. Next step.", "wrap-up.html", "5 min"),
     ("1:55", "?", "g", "Time to spare", "Questions. Catch-up for slow steps.", None, "5 min"),
 ]

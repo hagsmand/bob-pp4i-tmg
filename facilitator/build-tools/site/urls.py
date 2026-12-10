@@ -106,3 +106,8 @@ U["cl_call"] = (CLDOC + "call.htm", "IBM i 7.4 CL: CALL")
 U["cl_callsubr"] = (CLDOC + "callsubr.htm", "IBM i 7.4 CL: CALLSUBR")
 U["cl_chgvar"] = (CLDOC + "chgvar.htm", "IBM i 7.4 CL: CHGVAR")
 U["cl_sndpgmmsg"] = (CLDOC + "sndpgmmsg.htm", "IBM i 7.4 CL: SNDPGMMSG")
+
+# Added 2026-12-10 for Lab 3 (move to Node.js and React)
+U["vite"] = ("https://vite.dev/guide/", "Vite: Getting started")
+U["node_test"] = ("https://nodejs.org/api/test.html", "Node.js: Test runner")
+U["react_learn"] = ("https://react.dev/learn", "React: Quick Start")

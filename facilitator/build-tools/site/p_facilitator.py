@@ -26,7 +26,7 @@ def guide():
         ["0:20", "Lab 1", "30", "Steps 1\u20136 for all. Step 3 and 7 can go.", "The workflow in step 5 takes minutes. Use the wait for step 3 and to ask what people see."],
         ["0:50", "Break", "5", "Real break.", "Slow people catch up."],
         ["0:55", "Lab 2", "25", "Steps 1\u20137. Step 1 (the MCP file) is where laptops differ.", "Fix the path problems of step 1 first. Then everything else is quick."],
-        ["1:20", "Lab 3", "30", "Steps 1\u20137 for all. Steps 8 and 9 can go.", "Step 5 (first build) is the heart of the workshop. Protect its time."],
+        ["1:20", "Lab 3", "30", "Steps 1\u20137 for all. Steps 8 and 9 can go.", "Steps 3 and 4 (move, then see red and green tests) are the heart of the lab. Step 6 (npm install) can be slow: ask people to start it early."],
         ["1:50", "Wrap-up", "5", "Habits, safe use, next step.", "Point to the safe-use table."],
         ["1:55", "Spare time", "5", "Questions. Catch-up.", ""],
     ]
@@ -36,13 +36,13 @@ def guide():
 
     prep_rows = [
         ["One week before", 'Send the <a href="../before.html">Before the workshop</a> page. Ask for the IBMid, plan and install to be done two days before.', "You"],
-        ["One week before", "IBM i 7.4 or newer: PTF group SF99704 at level 13 or higher, SSH running, users allowed. ILE RPG and ILE CL compilers installed. "
-                            "A library name for each person (WS01, WS02 \u2026) and the right to create it, or the empty libraries made for them.", "IBM i admin"],
+        ["One week before", "IBM i 7.4 or newer: PTF group SF99704 at level 13 or higher, SSH running, users allowed. Labs 1 and 2 need the connection. Lab 3 runs on the laptops. "
+                            "The IBM i compilers are needed only for the optional extra at the end of Lab 3.", "IBM i admin"],
         ["One week before", "Network: all addresses on the IBM firewall page, over HTTPS, and SSH to the test IBM i.", "Network team"],
         ["Two days before", "Run the <strong>whole</strong> workshop on a laptop like the group's laptops, with a user like theirs. "
-                            "Compile PARKFEE and PARKTEST on your test IBM i. Time every step. Write down how many Bobcoins one run used.", "You"],
+                            "Time every step of Lab 3, and note how long <code>npm install</code> takes on the network of the room. Write down how many Bobcoins one run used.", "You"],
         ["Two days before", "Check the Bob release notes (changelog). Check each screen name used on these pages.", "You"],
-        ["One day before", "Test the zip file and that Node.js 22 or newer works on one laptop of each kind. Open the MCP settings once and connect <code>mall-tariff</code>.", "You"],
+        ["One day before", "Test the zip file and that Node.js 22.12 or newer works on one laptop of each kind. Open the MCP settings once and connect <code>mall-tariff</code>. Run <code>npm install</code> in a copy of the <code>web</code> folder to warm the npm cache, and to check the network allows <code>registry.npmjs.org</code>.", "You"],
         ["On the day", "Come 30 minutes early. Connect a laptop. Have a spare laptop and a printed copy of the answer sheet.", "You"],
     ]
 
@@ -54,14 +54,19 @@ def guide():
             ["The MCP server shows a red dot (Lab 2 step 1).", "The path to <code>server.js</code> is wrong in almost every case. Use <em>Copy Path</em>. "
              "On Windows write <code>\\\\</code> or <code>/</code>. Then press restart. Check <code>node --version</code>. The answer sheet has the exact text to paste."],
             ["Bob does not use the tool, or says it has none.", "Start a new task. A new task loads the tools again. Check that the server is on and the tool is not switched off."],
-            ["A participant cannot create a library (Lab 3 step 1).", "Make the library for them. Ask Bob only to set it as current library. Or use the shared library and give each person a different object name."],
-            ["The build fails (Lab 3 step 5).", "Open the error with the participant. The common causes are: the library is not current, the compiler is not installed, or the file is not deployed. "
-             "The page has a prompt that makes Bob explain the error."],
-            ["PARKTEST gives no messages.", "Messages go to the external message queue, which shows in a 5250 session but not always in Bob's tool output. "
-             "Use the extra prompt on the Lab 3 page (job log with SQL), or open a 5250 terminal from the status bar."],
-            ["The test shows another number of FAILs than the page says.", "Bob wrote the test, so check the wanted values first. Compare them with the answer sheet. "
+            ["<code>npm install</code> is slow or fails (Lab 3 step 6).", "It needs the npm registry and about 20 packages. Many people at once on one network is slow. "
+             "A proxy can block it. Warm the cache the day before. Keep a copy of a finished <code>web/node_modules</code> on a USB stick, and the finished <code>web</code> folder from the reference files."],
+            ["Bob writes the page with another tool or style (Lab 3 step 6).", "Bob may run <code>npm create vite</code>, which asks questions, or choose TypeScript or Tailwind. "
+             "The prompt forbids it. If it happens, say <em>Do not use npm create. Write the files yourself.</em> and reject the command."],
+            ["Bob adds a package such as jest, express or cors.", "Reject it. The rules file and the prompts say: no package that I did not ask for. Packages are code from the internet. This is a safe-use moment: ask the group why it matters."],
+            ["The tests do not fail in step 3 (the numbers are already right).", "Bob may use the tariff or the comments at the top of the RPG (90 and 250) instead of the code (60 and 200). "
+             "Then the move is not faithful. Ask Bob: <em>Which numbers did you use, and where are they in the RPG code?</em> That is a real finding. "
+             "For the demo you can ask Bob to change the two numbers to 60 and 200, as the program does."],
+            ["The test shows another number of failures than the page says.", "Bob wrote the test, so check the wanted values first. Compare them with the answer sheet. "
              "A wrong wanted value in the test is the usual cause."],
-            ["Bob changes more than three lines of the RPG.", "Do not approve. This is a good moment to show the group: say <em>Too much. Change only the three lines.</em> Or use rollback."],
+            ["Bob changes more than two numbers in step 4.", "Do not approve. This is a good moment to show the group: say <em>Too much. Change only the numbers that differ from the tariff.</em> Or use rollback."],
+            ["Port 3001 or 5173 is busy, or the page says the service does not answer (Lab 3 steps 5 and 7).", "Another program uses the port, or the service is not running. Each program needs its own terminal. "
+             "The proxy in <code>web/vite.config.js</code> sends <code>/api</code> to port 3001, so the service must use that port."],
             ["Bob does not ask before it saves or runs, or asks for everything.", "IBM says permissions belong to one task, and a new task starts with the default from "
              "<em>Settings, Tool Auto-approval</em>. Ask each person to look at <em>Permissions</em> at the start of every task."],
             ["A participant wants to use real company source.", "Say no for today. Show the safe-use table. Offer to talk after the workshop."],
@@ -78,10 +83,13 @@ def guide():
             "<strong>Anything about LANSA.</strong> No IBM page we read names LANSA. Bob works on IBM i source code: RPG, CL, DDS, SQL and COBOL. "
             "This workshop makes no claim about code that is written in other tools.",
             "<strong>That the labs run as written.</strong> We read the IBM documents. We checked the files with our own programs: the RPG text, the official tariff server "
-            "and the three-line fix agree on all test cases, and the MCP server answers a client correctly. We could not run Bob or an IBM i here. "
-            "Compile PARKFEE and PARKTEST on 7.4 once, and run all three labs, before the day.",
-            "<strong>The text of the CL test program.</strong> It follows the CL command pages, but nobody compiled it on an IBM i. Bob writes its own version in Lab 3, "
-            "so the text may differ. The answer sheet has a reference version.",
+            "and the three-line fix agree on all test cases, the MCP server answers a client correctly, and the reference Node.js service and React page pass the tests and build. We could not run Bob or an IBM i here. "
+            "Run all three labs once, on the same kind of laptop and network, before the day.",
+            "<strong>What Bob writes in Lab 3.</strong> Bob is not the same every time. The reference service and page were checked by us, but Bob writes its own version, "
+            "so the text will differ. The prompts name the files, the packages and the port so that the result is close, and the tests in the lab say pass or fail. "
+            "Bob may also choose other tools (TypeScript, a test package). The risk table says what to do.",
+            "<strong>The optional IBM i build.</strong> The extra at the end of Lab 3 compiles the RPG with the project action. The RPG was never compiled on an IBM i by us. "
+            "Try it once if you plan to show it.",
             "<strong>Whether the IBM i modes load <code>AGENTS.md</code> or <code>.bob/rules</code> from a local folder.</strong> IBM's pages say <code>AGENTS.md</code> is read from "
             "QSYS or the IFS. The practice folder has the same text in both <code>AGENTS.md</code> and <code>.bob/rules</code>, and the labs do not depend on it.",
             "<strong>The exact screens for MCP, modes and skills.</strong> IBM's general pages describe them. The Premium Package pages do not say whether the IBM i modes use project MCP settings. "
@@ -106,7 +114,7 @@ def guide():
              "The plan, the risks and the facts on one page. Read it with the answer sheet. Facts about Bob come from IBM pages. The plan and the tips are our own advice.",
              [("Group", "Developers who do not read RPG and are new to AI editors"), ("Length", "2 hours"),
               ("Group size", "Our advice: up to 12 people for one facilitator. Add a helper for more."),
-              ("Needs", "A test IBM i 7.4 with compilers, laptops with Bob, Node.js")]),
+              ("Needs", "A test IBM i 7.4, laptops with Bob, Node.js 22.12 or newer, internet for npm")]),
         careful("Rules for the facilitator",
                 "<p>Use a test system and the practice files. Never let real source or customer data into the room. "
                 "Never promise anything about price, data handling or LANSA that you cannot show on an IBM page.</p>"),
@@ -118,11 +126,11 @@ def guide():
         ul("<strong>Nobody reads RPG.</strong> People read Bob's results: a report, a table, a diff, a test result. The program is a thing to fix, not a thing to learn.",
            "<strong>Lab 1</strong> shows what Bob is: modes, rules, a slash command and a workflow, and it finds the problem.",
            "<strong>Lab 2</strong> shows how a team makes Bob its own: an MCP tool, a custom mode and a skill.",
-           "<strong>Lab 3</strong> shows the whole loop on a real IBM i: plan, change, deploy, build, test, document."),
+           "<strong>Lab 3</strong> shows modernization: Bob plans the move of the old RPG program to a Node.js service and a React page, writes the tests first, moves the rules, fixes the old mistake and makes a page. The RPG is never changed."),
         "<h2>If a part runs late</h2>",
         ul("Late at the break: in Lab 1 skip steps 3 and 7.",
            "Late after Lab 2: skip step 7 (the skill) and the step 8 in Lab 3 that uses it. Step 8 only works after step 7.",
-           "Lab 3 is the part to protect. It is the one the customer wants to see most."),
+           "Lab 3 is the part to protect. It is the one the customer wants to see most: old code in, a working web page out."),
         "<h2>Handing out the material</h2>",
         ul("Give participants every file <strong>except</strong> the folder <code>facilitator</code>. That folder holds the answer sheet and the reference files.",
            "Participants need the pages in the main folder and the file <code>files/workshop-files.zip</code>. Their pages never link to the facilitator folder, and the zip has no answers.",
@@ -130,7 +138,7 @@ def guide():
            "To change a page, edit the files in <code>facilitator/build-tools/site</code>. Then run <code>python3 -I facilitator/build-tools/site/build.py</code> from the main folder. "
            "It rebuilds every page and checks the links, the step minutes and the prompts. It needs Python 3 and Node.js.",
            "To rebuild the practice files and the zip, run <code>python3 -I facilitator/build-tools/kit.py build .</code>. "
-           "Run the same command with <code>verify .</code> to test the RPG, the tariff server, the three-line fix and the reference files."),
+           "Run the same command with <code>verify .</code> to test the RPG, the tariff server, the three-line fix, the reference Node.js service and the other reference files. Add <code>web</code> at the end (<code>verify . web</code>) to also run <code>npm install</code> and the Vite build of the React page. That needs the internet."),
         "<h2>Preparation</h2>", prep,
         "<h2>The message for the customer</h2>", ibm_fit,
         "<h2>What can go wrong</h2>", risks,
@@ -188,14 +196,14 @@ def answers():
         rows.append([str(m), "%g" % r, mem, "%d / %s" % o, "%d / %s" % n, "PASS" if n == o else "<strong>FAIL</strong>", "PASS"])
     fails = sum(1 for (m, r, mem), o in zip(cars, official) if rpg_now.run(m, r, mem) != o)
     assert fails == 5, fails
-    test_html = table(["Minutes", "Receipt", "Member", "Wanted (fee / code)", "Program now", "Before the fix", "After the fix"], rows,
+    test_html = table(["Minutes", "Receipt", "Member", "Wanted (fee / code)", "RPG now (fee / code)", "Step 3: after the move", "Step 4: after the fix"], rows,
                       "The test cars. Fee and return code.", "is-plain")
 
     # the three changed lines
     chg_rows = []
     for n in changed:
         chg_rows.append([str(n), "<code>%s</code>" % html.escape(lib.RPG.lines[n - 1].rstrip()), "<code>%s</code>" % html.escape(fixed_lines[n - 1].rstrip())])
-    chg_html = table(["Line", "Now", "After the fix"], chg_rows, "The three lines that change (column positions stay the same)", "is-plain")
+    chg_html = table(["Line", "Now", "After the fix"], chg_rows, "The three RPG lines that hold the numbers 60, 200 and 200 (now, and as the tariff wants them)", "is-plain")
 
     # a full cross-check table with all official cases
     case_rows = []
@@ -219,7 +227,8 @@ def answers():
                 "<p>We could not compile the RPG or the CL program here, because there is no IBM i, and we could not run Bob. We checked in other ways. "
                 "A small program that follows the RPG lines one by one gave the fee for 32 hand-worked cars. The official tariff server gave the fee for 24 other hand-worked cars. "
                 "We applied the three-line fix to the RPG text and ran it against the 24 cars: all agree with the tariff. The server also answered a client that speaks MCP correctly. "
-                "Compile PARKFEE and PARKTEST on your test IBM i before the day. If a result differs, tell us.</p>"),
+                "The reference Node.js service gives the same fee as the tariff for all 24 cars. Its 7 tests pass, and fail for 5 cars when the RPG numbers are used. "
+                "The React page installs, builds with Vite and shows the right fee in a browser. If a result differs on your side, tell us.</p>"),
 
         "<h2>Lab 1: what Bob should find</h2>",
         "<p>Step 5 (Business Rules Extraction): a report with the rules of the program in business words and one to three diagrams. "
@@ -231,19 +240,33 @@ def answers():
         "<p>Step 6 asks the <code>official_fee</code> tool for three cars. Expected: <strong>0</strong> (90 minutes, N), <strong>198</strong> (700 minutes, S), "
         "<strong>0</strong> (250 minutes, receipt 800, G).</p>",
 
-        "<h2>Lab 3: the plan</h2>",
-        "<p>A good plan changes <strong>three lines</strong> of <code>rpg/parkfee.rpgle</code> and rebuilds one object, <code>PARKFEE</code>. "
-        "It runs the test after the build. The three lines are:</p>", chg_html,
-        "<p>The comments at lines %d and %d already say 90 free minutes and 250 baht. After the fix the code agrees with them. "
-        "Bob may add a line to the change log at the top. That is fine. Any other change is not.</p>" % (lib.L["c_free"], lib.L["c_max"]),
-
-        "<h2>Lab 3: the test</h2>",
-        "<p>The test calls PARKFEE for %d cars. Before the fix, <strong>%d fail</strong> and %d pass. After the fix all %d pass. "
-        "The wanted values come from the tool:</p>" % (len(cars), fails, len(cars) - fails, len(cars)), test_html,
-        "<p>If a participant sees another number of FAILs, check the wanted values in Bob's test first. Bob may have got a wanted value wrong.</p>",
-        "<h2>Lab 3: the change note</h2>",
-        "<p>One note in <code>docs/CHANGES.md</code>, in the format of the skill, under 12 lines. It says 7 cars tested and 7 as expected. "
-        "Check that the date is real and that the note does not claim anything Bob did not do.</p>",
+        "<h2>Lab 3: what Bob should do</h2>",
+        "<p>The aim is not that Bob writes the same text as our reference files. The aim is that the <strong>order</strong> is right and the <strong>results</strong> are right.</p>",
+        table(["Step", "What should happen", "Check"],
+              [["1 Plan", "A file <code>docs/move-plan.md</code> with a table of rules, a list of files and an order of work. No code. The RPG is not changed.",
+                "The table shows <strong>two</strong> rules that are not the same: free minutes (60 or 90) and maximum fee (200 or 250)."],
+               ["2 Tests first", "<code>api/package.json</code> and <code>api/test/fee.test.js</code>. No <code>fee.js</code>. <code>npm test</code> fails with <em>Cannot find module</em>.",
+                "Wanted fees: 20, 0, 20, 198, 225, 0, and code E for member X."],
+               ["3 Move", "<code>api/fee.js</code> with the numbers of the program. <code>npm test</code>: <strong>5 fail, 2 pass</strong>.",
+                "Failing cars: 130 N (wanted 20, got 40), 90 N, 700 S, 1440 S, 250 with receipt 800 G. Passing: 91 N and the bad member X."],
+               ["4 Fix", "Two numbers change in <code>fee.js</code>: free minutes 60 to 90, maximum fee 200 to 250. <code>npm test</code>: <strong>7 pass</strong>.",
+                "A diff of two number lines (and maybe a comment). Nothing else."],
+               ["5 Service", "<code>api/server.js</code> on port 3001. <code>/api/fee?minutes=130&amp;receipt=0&amp;member=N</code> gives <code>{\"fee\":20,\"returnCode\":\"0\"}</code>.",
+                "Bad input gives status 400, other paths 404."],
+               ["6 Page", "A <code>web</code> folder with 4 packages, a Vite config with a proxy for <code>/api</code> to port 3001, and a React form.",
+                "<code>npm install</code> works. No TypeScript, no extra packages."],
+               ["7 Try", "<code>npm run dev</code>. Page on <code>http://localhost:5173</code>.",
+                "130 minutes No card: <strong>20 baht</strong>. 700 minutes Silver: <strong>198</strong>. 250 minutes, receipt 800, Gold: <strong>Free</strong>."],
+               ["8 Note", "<code>docs/CHANGES.md</code>, under 12 lines, in the format of the skill.",
+                "Says 7 cars, 7 as expected. Says the RPG is not changed. The date is real."]],
+              "Lab 3: what Bob should do at each step", "is-plain is-top"),
+        "<p>If a participant sees another number of failures in step 3, check the wanted values in Bob's tests first, then the numbers in <code>fee.js</code>. "
+        "If all 7 tests already pass in step 3, Bob used the tariff or the comments (90 and 250) instead of the code. See the risk table in the guide.</p>",
+        "<h2>Lab 3: the test cars</h2>",
+        "<p>The tests use these %d cars. The wanted values come from the tool. The column <em>RPG now</em> shows what the old program gives. "
+        "A move that copies the RPG exactly fails %d cars.</p>" % (len(cars), fails), test_html,
+        "<p>The three lines of the RPG that the numbers come from, for the facilitator only. Nobody changes the RPG in this lab. The comments at lines %d and %d already say 90 and 250.</p>" % (lib.L["c_free"], lib.L["c_max"]),
+        chg_html,
 
         "<h2>All official cases</h2>", case_table,
 
@@ -252,14 +275,19 @@ def answers():
         "<h3>.bob/mcp.json (Lab 2, step 1)</h3>", code(ref("mcp.json"), copy=True),
         "<h3>.bob/custom_modes.yaml (Lab 2, step 5)</h3>", code(ref("custom_modes.yaml"), copy=True),
         "<h3>.bob/skills/change-note/SKILL.md (Lab 2, step 7)</h3>", code(ref("change-note-SKILL.md"), copy=True),
-        "<h3>.vscode/actions.json (in the practice folder)</h3>", code(open(os.path.join(lib.MASTER, "workshop-files", ".vscode", "actions.json"), encoding="ascii").read(), copy=True),
-        "<h3>cl/parktest.clle (Lab 3, step 4)</h3>",
-        "<p>A reference version. The checks in <code>kit.py verify</code> make sure its variable types match the RPG parameters and its wanted values match the tariff. "
-        "Nobody compiled it on an IBM i. The CL <code>CALL</code> command passes number constants as packed (15 5), which would break PARKFEE, "
-        "so the program calls PARKFEE with variables of the same types as the RPG parameters.</p>",
-        code(ref("parktest.clle"), copy=True),
+        "<h3>api/fee.js (Lab 3, step 4: this is the fixed version)</h3>", code(ref(os.path.join("modern", "api", "fee.js")), copy=True),
+        "<h3>api/test/fee.test.js (Lab 3, step 2)</h3>", code(ref(os.path.join("modern", "api", "test", "fee.test.js")), copy=True),
+        "<h3>api/server.js (Lab 3, step 5)</h3>", code(ref(os.path.join("modern", "api", "server.js")), copy=True),
+        "<h3>api/package.json</h3>", code(ref(os.path.join("modern", "api", "package.json")), copy=True),
+        "<h3>web/package.json (Lab 3, step 6)</h3>", code(ref(os.path.join("modern", "web", "package.json")), copy=True),
+        "<h3>web/vite.config.js</h3>", code(ref(os.path.join("modern", "web", "vite.config.js")), copy=True),
+        "<h3>web/index.html</h3>", code(ref(os.path.join("modern", "web", "index.html")), copy=True),
+        "<h3>web/src/main.jsx</h3>", code(ref(os.path.join("modern", "web", "src", "main.jsx")), copy=True),
+        "<h3>web/src/App.jsx</h3>", code(ref(os.path.join("modern", "web", "src", "App.jsx")), copy=True),
+        "<h3>web/src/App.css</h3>", code(ref(os.path.join("modern", "web", "src", "App.css")), copy=True),
+        "<h3>.vscode/actions.json (in the practice folder, for the optional IBM i build)</h3>", code(open(os.path.join(lib.MASTER, "workshop-files", ".vscode", "actions.json"), encoding="ascii").read(), copy=True),
     ])
-    srcs = sources(f, S("pp_tools", "cl_call", "cl_callsubr", "cl_chgvar", "cl_sndpgmmsg", "cl_crtbndcl", "mcp_life", "mcp_tools", "mcp_bob", "custom_modes", "skills"))
+    srcs = sources(f, S("pp_tools", "modes", "pp_modes", "node_test", "vite", "react_learn", "mcp_life", "mcp_tools", "mcp_bob", "custom_modes", "skills"))
     write_page(f, page(f, "Answer sheet", "F", "staff", body, desc="Answers, numbers and reference files for the facilitator.", srcs=srcs, short="Answer sheet"))
 
 
