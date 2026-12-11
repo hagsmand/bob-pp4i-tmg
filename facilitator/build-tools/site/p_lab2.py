@@ -7,6 +7,7 @@ from lib import careful, code, do, hero, note, note_input, page, prompt, sources
 from urls import S, link
 
 REF = os.path.join(lib.MASTER, "reference")
+MCP_BASE = lib.kit.MCP_URL[: -len("/mcp")]
 
 
 def ref(name):
@@ -23,19 +24,23 @@ def build():
         1, "Connect a tool server (MCP)", 4,
         "<p>MCP is a standard way for Bob to use tools that live outside Bob. "
         "IBM compares it to a USB-C port: any compatible AI can plug in to any MCP server. "
-        "Your practice folder has a small MCP server named <code>mall-tariff</code>. It knows the <strong>official tariff</strong> of the car park.</p>"
-        + do("In the Explorer, find <code>mcp/mall-tariff/server.js</code>. Right-click it and choose <em>Copy Path</em>.",
-             "Click the gear icon in the Bob panel, then <em>MCP</em> in the left list.",
+        "Your facilitator runs a small MCP server named <code>mall-tariff</code> on the internet. It knows the <strong>official tariff</strong> of the car park. "
+        "You install nothing. You only give Bob its web address.</p>"
+        "<p>First, open this address in your browser. Wait until the page says <code>ok</code>. "
+        "The first visit can take up to a minute, because the free server sleeps when nobody uses it.</p>"
+        + code(MCP_BASE + "/health", copy=True)
+        + do("Click the gear icon in the Bob panel, then <em>MCP</em> in the left list.",
              "Click <em>Edit Project MCP</em>. Bob opens <code>.bob/mcp.json</code> (it makes the file if it is not there).",
-             "Replace everything in the file with the text below. Then replace <code>/PATH/TO/workshop-files/mcp/mall-tariff/server.js</code> with the path you copied.",
-             "Save the file. Look at the list of MCP servers.")
+             "Replace everything in the file with the text below. Save the file.",
+             "Look at the list of MCP servers.")
         + code(mcp_json, copy=True)
-        + "<p>Leave <em>Always allow</em> off. Bob must ask you before it uses the tools.</p>",
+        + "<p>The word <code>streamable-http</code> tells Bob to talk to the server over the web. Leave <em>Always allow</em> off. Bob must ask you before it uses the tools.</p>",
         see="<p><code>mall-tariff</code> in the list, with a green dot. Open it. It has two tools: <code>get_tariff</code> and <code>official_fee</code>.</p>",
-        stuck="<p><strong>Red dot or an error?</strong> The path is the most common problem. It must be the full path to <code>server.js</code>, in quotes. "
-              "On Windows, write each backslash twice, or use forward slashes. Click the restart button next to the server.</p>"
-              "<p><strong>Node.js missing?</strong> The server needs Node.js. Type <code>node --version</code> in a terminal.</p>"
-              "<p>IBM's settings are in " + link("mcp_bob", "MCP in Bob") + ".</p>",
+        stuck="<p><strong>Red dot or a time-out?</strong> The free server was asleep. Open the address above in your browser again. "
+              "Wait for <code>ok</code>. Then click the restart button next to the server in Bob.</p>"
+              "<p><strong>The page in your browser does not open?</strong> Your network may block it. Tell your facilitator.</p>"
+              "<p>The file has the line <code>protocolNegotiation</code> set to <code>legacy</code>. IBM says this helps when a web server times out with "
+              "<em>MCP connection timed out after 10000ms</em>. IBM's settings are in " + link("mcp_bob", "MCP in Bob") + ".</p>",
     )
 
     s2 = step(
@@ -123,21 +128,22 @@ def build():
 
     safe = careful(
         "About MCP servers",
-        "<p>An MCP server that runs on your laptop has the same rights as Bob. IBM says: use only servers from sources you trust, "
-        "and read the code first. The server in this lab is short. Open <code>mcp/mall-tariff/server.js</code> and look: "
-        "it does not read files, call the network or start other programs. Never put a password in an MCP settings file.</p>",
+        "<p>IBM says: use only MCP servers from sources you trust, and read the code first. "
+        "The code of this one is short and public (" + link("repo_server", "server.js") + "). It does not read files, call other servers or start other programs. "
+        "It runs on the internet, so it receives what Bob sends to its tools. Here that is only the minutes, the receipt total and the member code of made-up cars. "
+        "Never put a password in an MCP settings file. Never send real company data to a tool server that you do not run yourself.</p>",
     )
 
     body = "".join([
         hero("2", "2", "Lab 2: Teach Bob your way",
              "Give Bob a tool, a role and a recipe. Bob then knows the official tariff, works as an auditor that cannot edit, and writes notes in your format.",
-             [("Time", "25 minutes"), ("Bob features", "MCP server, custom mode, skill"), ("Needs", "Node.js on your laptop"),
+             [("Time", "25 minutes"), ("Bob features", "MCP server, custom mode, skill"), ("Needs", "The internet. Nothing to install"),
               ("You do", "Set up and try. No code to write.")]),
         safe,
         steps([s1, s2, s3, s4, s5, s6, s7]),
         learn,
     ])
-    srcs = sources(f, S("mcp_what", "mcp_bob", "tut_mcp", "mcp_tools", "custom_modes", "rules", "skills", "tut_skills", "pp_skills", "pp_modes"))
+    srcs = sources(f, S("mcp_what", "mcp_bob", "tut_mcp", "mcp_tools", "mcp_transports", "repo_server", "custom_modes", "rules", "skills", "tut_skills", "pp_skills", "pp_modes"))
     write_page(f, page(f, "Lab 2: Teach Bob your way", "2", "2", body, has_ticks=True, srcs=srcs,
                        desc="Connect an MCP server, make a custom mode and write a skill for Bob.",
                        short="Lab 2: Teach Bob your way"))

@@ -1,0 +1,14 @@
+# Render Blueprint for the MCP server of the Bob workshop.
+# It deploys the folder mcp-server as a free web service.
+# The service name decides the address: https://bob-mall-tariff.onrender.com
+services:
+  - type: web
+    name: bob-mall-tariff
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: mcp-server
+    buildCommand: npm install
+    startCommand: node server.js --http
+    healthCheckPath: /health
+    autoDeployTrigger: commit

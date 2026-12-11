@@ -107,6 +107,16 @@ U["cl_callsubr"] = (CLDOC + "callsubr.htm", "IBM i 7.4 CL: CALLSUBR")
 U["cl_chgvar"] = (CLDOC + "chgvar.htm", "IBM i 7.4 CL: CHGVAR")
 U["cl_sndpgmmsg"] = (CLDOC + "sndpgmmsg.htm", "IBM i 7.4 CL: SNDPGMMSG")
 
+# Added 2026-12-11: the tool server of Lab 2 runs on Render
+U["repo_server"] = ("https://github.com/hagsmand/bob-pp4i-tmg/blob/main/mcp-server/server.js", "Code of the tool server (mcp-server/server.js, public)")
+U["render_free"] = ("https://render.com/docs/free", "Render: Free instances")
+U["render_blueprint"] = ("https://render.com/docs/infrastructure-as-code", "Render: Blueprints (render.yaml)")
+U["render_spec"] = ("https://render.com/docs/blueprint-spec", "Render: Blueprint specification")
+U["render_web"] = ("https://render.com/docs/web-services", "Render: Web services")
+U["render_node"] = ("https://render.com/docs/node-version", "Render: Node.js version")
+U["render_regions"] = ("https://render.com/docs/regions", "Render: Regions")
+U["render_dashboard"] = ("https://dashboard.render.com/", "Render dashboard")
+
 # Added 2026-12-10 for Lab 3 (move to Node.js and React)
 U["vite"] = ("https://vite.dev/guide/", "Vite: Getting started")
 U["node_test"] = ("https://nodejs.org/api/test.html", "Node.js: Test runner")

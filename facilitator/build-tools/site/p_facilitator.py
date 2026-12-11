@@ -17,6 +17,53 @@ def ref(name):
     return open(os.path.join(REF, name), encoding="ascii").read()
 
 
+def render_section():
+    url = lib.kit.MCP_URL
+    base = url[: -len("/mcp")]
+    return "".join([
+        "<h2>The tool server on Render</h2>",
+        "<p>Lab 2 uses an MCP server that runs on the internet, so nobody has to install Node.js for it. The code is in the public repository, "
+        "in the folder <code>mcp-server</code>. The file <code>render.yaml</code> in the main folder tells Render how to run it. "
+        "It runs on a free web service. It has no database, no secrets and no packages. The data in it is made up.</p>",
+        "<h3>Deploy (one time, about 10 minutes)</h3>",
+        '<ol class="do">'
+        "<li>Sign in to " + link("render_dashboard", "Render") + " with the account that should own the server.</li>"
+        "<li>Click <em>New</em>, then <em>Blueprint</em>. Connect your GitHub account and pick the repository <code>bob-pp4i-tmg</code>.</li>"
+        "<li>Give the Blueprint a name. Keep the branch <code>main</code>. Keep the path <code>render.yaml</code>.</li>"
+        "<li>Render shows what it will make: one web service named <code>bob-mall-tariff</code>, plan <em>Free</em>, region <em>Singapore</em>. Click <em>Deploy Blueprint</em>.</li>"
+        "<li>Wait for the status <em>Live</em> on the service page. The first build takes a few minutes.</li>"
+        "<li>Open the address of the service, with <code>/health</code> at the end. It must say <code>ok</code>.</li>"
+        "</ol>",
+        "<p>Facts about Render, from its own pages: a Blueprint is a <code>render.yaml</code> file in the root of the repository (" + link("render_blueprint", "Blueprints") + "). "
+        "A web service must listen on the port in the <code>PORT</code> setting (" + link("render_web", "Web services") + "), and the server does. "
+        "The address of a service is built from its name: <code>name.onrender.com</code>.</p>",
+        careful("The address must be exactly this one",
+                "<p>The workshop pages and the practice folder use <code>" + base + "</code>. If Render says that name is taken, it gives another name or adds letters. "
+                "Then change the address in one place: the variable <code>MCP_URL</code> near the top of <code>facilitator/build-tools/kit.py</code>, and the line <code>name:</code> in <code>render.yaml</code>. "
+                "Then run <code>python3 -I facilitator/build-tools/kit.py build .</code>, <code>python3 -I facilitator/build-tools/kit.py verify .</code> and "
+                "<code>python3 -I facilitator/build-tools/site/build.py</code>, and push.</p>"),
+        "<h3>Check it works (do this from the room network)</h3>",
+        table(["Check", "Do this", "Expect"],
+              [["Health", "Open <code>" + base + "/health</code> in a browser.", "The word <code>ok</code>. After a sleep it can take up to a minute."],
+               ["The MCP endpoint", "In a terminal: <code>curl -s -X POST " + url + " -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}'</code>",
+                "JSON that lists <code>get_tariff</code> and <code>official_fee</code>."],
+               ["One fee", "Ask the tool for 130 minutes, no receipt, member N. In Bob, use the prompt of Lab 2 step 4.", "<code>{\"fee\":20,\"returnCode\":\"0\"}</code>."],
+               ["In Bob", "Put the text of the answer sheet in <code>.bob/mcp.json</code>. Open <em>Bob Settings</em>, <em>MCP</em>.", "<code>mall-tariff</code> with a green dot and two tools."]],
+              "Checks of the tool server", "is-plain is-top"),
+        "<h3>What the free plan means</h3>",
+        ul("<strong>It sleeps.</strong> Render spins a free web service down after 15 minutes without traffic. It wakes on the next request and this takes about a minute (" + link("render_free", "Free instances") + "). "
+           "Wake it yourself 5 minutes before the workshop, and tell people the first visit can be slow.",
+           "<strong>Hours.</strong> A free workspace gets 750 free instance hours a month. One service that runs all month uses about 744, so use this workspace for little else, or use a paid plan for the event week.",
+           "<strong>For a safer day:</strong> in the Render dashboard, change the compute plan of the service to a paid one for the day, then back. A paid service does not sleep.",
+           "<strong>Nobody can change the tariff.</strong> The server takes no writes. It reads no files and calls no other servers. The web address is open to anyone who knows it, and the data is made up.",
+           "<strong>Logs.</strong> The dashboard shows the logs of the service. They show requests, not the content of prompts."),
+        "<h3>Update the server later</h3>",
+        "<p>Change <code>mcp-server/server.js</code>, run <code>python3 -I facilitator/build-tools/kit.py verify .</code>, commit and push to <code>main</code>. "
+        "The Blueprint has <code>autoDeployTrigger: commit</code>, so Render deploys the new version on its own.</p>",
+    ])
+
+
+
 def guide():
     f = "facilitator/index.html"
 
@@ -25,7 +72,7 @@ def guide():
         ["0:10", "Setup check", "10", "Walk step by step. Walk the room.", "The slowest laptop sets the pace. Fix connection problems at once."],
         ["0:20", "Lab 1", "30", "Steps 1\u20136 for all. Step 3 and 7 can go.", "The workflow in step 5 takes minutes. Use the wait for step 3 and to ask what people see."],
         ["0:50", "Break", "5", "Real break.", "Slow people catch up."],
-        ["0:55", "Lab 2", "25", "Steps 1\u20137. Step 1 (the MCP file) is where laptops differ.", "Fix the path problems of step 1 first. Then everything else is quick."],
+        ["0:55", "Lab 2", "25", "Steps 1\u20137. Step 1 (the MCP address) is the one to watch.", "Open the health address on the projector 5 minutes before, so the free server is awake. Many people at once are fine for such a small server."],
         ["1:20", "Lab 3", "30", "Steps 1\u20137 for all. Steps 8 and 9 can go.", "Steps 3 and 4 (move, then see red and green tests) are the heart of the lab. Step 6 (npm install) can be slow: ask people to start it early."],
         ["1:50", "Wrap-up", "5", "Habits, safe use, next step.", "Point to the safe-use table."],
         ["1:55", "Spare time", "5", "Questions. Catch-up.", ""],
@@ -38,11 +85,12 @@ def guide():
         ["One week before", 'Send the <a href="../before.html">Before the workshop</a> page. Ask for the IBMid, plan and install to be done two days before.', "You"],
         ["One week before", "IBM i 7.4 or newer: PTF group SF99704 at level 13 or higher, SSH running, users allowed. Labs 1 and 2 need the connection. Lab 3 runs on the laptops. "
                             "The IBM i compilers are needed only for the optional extra at the end of Lab 3.", "IBM i admin"],
-        ["One week before", "Network: all addresses on the IBM firewall page, over HTTPS, and SSH to the test IBM i.", "Network team"],
+        ["One week before", "Network: all addresses on the IBM firewall page, over HTTPS, and SSH to the test IBM i. Also <code>bob-mall-tariff.onrender.com</code> (the tool server, Lab 2) and <code>registry.npmjs.org</code> (Lab 3).", "Network team"],
+        ["One week before", "Deploy the tool server on Render and write down its address. See the section <em>The tool server on Render</em> below. Check <code>.bob/mcp.json</code> in the practice folder uses that address.", "You"],
         ["Two days before", "Run the <strong>whole</strong> workshop on a laptop like the group's laptops, with a user like theirs. "
                             "Time every step of Lab 3, and note how long <code>npm install</code> takes on the network of the room. Write down how many Bobcoins one run used.", "You"],
         ["Two days before", "Check the Bob release notes (changelog). Check each screen name used on these pages.", "You"],
-        ["One day before", "Test the zip file and that Node.js 22.12 or newer works on one laptop of each kind. Open the MCP settings once and connect <code>mall-tariff</code>. Run <code>npm install</code> in a copy of the <code>web</code> folder to warm the npm cache, and to check the network allows <code>registry.npmjs.org</code>.", "You"],
+        ["One day before", "Test the zip file and that Node.js 22.12 or newer works on one laptop of each kind (Lab 3 only). Open the MCP settings once and connect <code>mall-tariff</code> from the room network. Open <code>/health</code> in a browser of the room. Run <code>npm install</code> in a copy of the <code>web</code> folder to warm the npm cache, and to check the network allows <code>registry.npmjs.org</code>.", "You"],
         ["On the day", "Come 30 minutes early. Connect a laptop. Have a spare laptop and a printed copy of the answer sheet.", "You"],
     ]
 
@@ -51,8 +99,11 @@ def guide():
         [
             ["A laptop cannot connect to the IBM i.", "Most often SSH is off or the user is not allowed. Read the <em>Code for IBM i</em> output channel. "
              "IBM says the package needs a live IBM i connection, so there is no offline mode. The participant sits with a neighbor."],
-            ["The MCP server shows a red dot (Lab 2 step 1).", "The path to <code>server.js</code> is wrong in almost every case. Use <em>Copy Path</em>. "
-             "On Windows write <code>\\\\</code> or <code>/</code>. Then press restart. Check <code>node --version</code>. The answer sheet has the exact text to paste."],
+            ["The MCP server shows a red dot or times out (Lab 2 step 1).", "The free Render server sleeps after 15 minutes without traffic and needs about a minute to wake. "
+             "Ask the person to open <code>/health</code> in a browser, wait for <code>ok</code>, then restart the server in Bob. "
+             "A blocked network is the other cause: test the address from the room. The answer sheet has the exact text to paste."],
+            ["The tool server on Render is down or suspended.", "Look at the Render dashboard: the Events and Logs tabs. Free services stop when the 750 free hours of the month are used, or after a failed deploy. "
+             "Plan B: the same file runs on a laptop that has Node.js. Run <code>node mcp-server/server.js --http</code>, and give people the laptop's address and port in <code>.bob/mcp.json</code>."],
             ["Bob does not use the tool, or says it has none.", "Start a new task. A new task loads the tools again. Check that the server is on and the tool is not switched off."],
             ["<code>npm install</code> is slow or fails (Lab 3 step 6).", "It needs the npm registry and about 20 packages. Many people at once on one network is slow. "
              "A proxy can block it. Warm the cache the day before. Keep a copy of a finished <code>web/node_modules</code> on a USB stick, and the finished <code>web</code> folder from the reference files."],
@@ -92,6 +143,8 @@ def guide():
             "Try it once if you plan to show it.",
             "<strong>Whether the IBM i modes load <code>AGENTS.md</code> or <code>.bob/rules</code> from a local folder.</strong> IBM's pages say <code>AGENTS.md</code> is read from "
             "QSYS or the IFS. The practice folder has the same text in both <code>AGENTS.md</code> and <code>.bob/rules</code>, and the labs do not depend on it.",
+            "<strong>Whether Bob reaches the tool server on Render.</strong> We checked the server with curl and with the official MCP software development kit over HTTP, from our side. We have not run Bob against it. "
+            "The settings use the form that IBM shows on its MCP page (<code>type</code> <code>streamable-http</code> and <code>url</code>). Bob may differ, and your network may block <code>onrender.com</code>. Test it from the room.",
             "<strong>The exact screens for MCP, modes and skills.</strong> IBM's general pages describe them. The Premium Package pages do not say whether the IBM i modes use project MCP settings. "
             "Check in the dry run that Bob in <em>IBM i Developer</em> mode sees the <code>mall-tariff</code> tools.",
             "<strong>Answers to the FAQ about training and storing data.</strong> The FAQ page shows the questions, but its answers load on demand "
@@ -114,7 +167,7 @@ def guide():
              "The plan, the risks and the facts on one page. Read it with the answer sheet. Facts about Bob come from IBM pages. The plan and the tips are our own advice.",
              [("Group", "Developers who do not read RPG and are new to AI editors"), ("Length", "2 hours"),
               ("Group size", "Our advice: up to 12 people for one facilitator. Add a helper for more."),
-              ("Needs", "A test IBM i 7.4, laptops with Bob, Node.js 22.12 or newer, internet for npm")]),
+              ("Needs", "A test IBM i 7.4, laptops with Bob and the internet, Node.js 22.12 or newer for Lab 3, the tool server on Render")]),
         careful("Rules for the facilitator",
                 "<p>Use a test system and the practice files. Never let real source or customer data into the room. "
                 "Never promise anything about price, data handling or LANSA that you cannot show on an IBM page.</p>"),
@@ -139,6 +192,7 @@ def guide():
            "It rebuilds every page and checks the links, the step minutes and the prompts. It needs Python 3 and Node.js.",
            "To rebuild the practice files and the zip, run <code>python3 -I facilitator/build-tools/kit.py build .</code>. "
            "Run the same command with <code>verify .</code> to test the RPG, the tariff server, the three-line fix, the reference Node.js service and the other reference files. Add <code>web</code> at the end (<code>verify . web</code>) to also run <code>npm install</code> and the Vite build of the React page. That needs the internet."),
+        render_section(),
         "<h2>Preparation</h2>", prep,
         "<h2>The message for the customer</h2>", ibm_fit,
         "<h2>What can go wrong</h2>", risks,
@@ -151,7 +205,8 @@ def guide():
            "Lab 2 step 6: the auditor mode cannot edit, because it has no edit tool. This is how a team makes Bob safe."),
         '<p><a href="answers.html">Open the answer sheet</a> or <a href="sources.html">see the official sources</a>.</p>',
     ])
-    srcs = sources(f, S("pp_prereq", "pp_overview", "pp_workflows", "pp_tools", "pp_security", "mcp_bob", "custom_modes", "skills", "firewall", "pricing", "bobcoins", "changelog"))
+    srcs = sources(f, S("pp_prereq", "pp_overview", "pp_workflows", "pp_tools", "pp_security", "mcp_bob", "mcp_transports", "custom_modes", "skills", "firewall", "pricing", "bobcoins", "changelog",
+                        "render_free", "render_blueprint", "render_spec", "render_web", "render_node", "render_regions", "render_dashboard", "repo_server"))
     write_page(f, page(f, "Facilitator guide", "F", "staff", body, desc="Plan, risks and facts for the facilitator.", srcs=srcs, short="Facilitator guide"))
 
 
@@ -272,7 +327,7 @@ def answers():
 
         "<h2>Files to paste when someone is stuck</h2>",
         "<p>Give these only after 5 minutes. They are also in the folder <code>facilitator/master/reference</code>.</p>",
-        "<h3>.bob/mcp.json (Lab 2, step 1)</h3>", code(ref("mcp.json"), copy=True),
+        "<h3>.bob/mcp.json (Lab 2, step 1)</h3>", "<p>The address is the one of the tool server on Render. If it differs from yours, change it here and on the Lab 2 page.</p>", code(ref("mcp.json"), copy=True),
         "<h3>.bob/custom_modes.yaml (Lab 2, step 5)</h3>", code(ref("custom_modes.yaml"), copy=True),
         "<h3>.bob/skills/change-note/SKILL.md (Lab 2, step 7)</h3>", code(ref("change-note-SKILL.md"), copy=True),
         "<h3>api/fee.js (Lab 3, step 4: this is the fixed version)</h3>", code(ref(os.path.join("modern", "api", "fee.js")), copy=True),

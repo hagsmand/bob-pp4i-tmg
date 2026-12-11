@@ -4,7 +4,6 @@ PRACTICE PROJECT FOR THE BOB WORKSHOP
 2. Follow the workshop pages.
 
 rpg/       the old RPG program PARKFEE (nobody changes it)
-mcp/       a small tool server with the official tariff (Bob talks to it with MCP)
 .vscode/   compile actions for Code for IBM i and Bob
 .bob/      rules that Bob follows in this project (the same text is in AGENTS.md)
 docs/      Bob writes documents here

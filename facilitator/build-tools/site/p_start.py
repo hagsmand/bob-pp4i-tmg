@@ -51,7 +51,7 @@ def index():
              "In two hours you will use IBM Bob's modes, skills and tools to find a fault, then move the old program to Node.js and React and test it. "
              "You do not need to know RPG. You do not need to write code.",
              [("Time", "2 hours"), ("Level", "No RPG, no AI editor skills needed"), ("Program", "PARKFEE, a car park fee program"),
-              ("You need", "A laptop with Bob, Node.js, and a link to a test IBM i")]),
+              ("You need", "A laptop with Bob and the internet. Node.js for Lab 3. A link to a test IBM i")]),
         '<h2 id="story">The story</h2>',
         "<p>Welcome to the car park office at Demo Mall.</p>",
         "<p>A program called <strong>PARKFEE</strong> works out the fee for every car. It was written in 2003. "
@@ -99,7 +99,7 @@ def before():
                "Premium Package for i, click <em>Install</em>. " + link("pkg_index", "How it works") + "."),
         ("b7", "<strong>Check the extensions.</strong> Open <em>Extensions</em> in Bob. Look for: Code for IBM i, Db2 for IBM i, "
                "RPGLE, CLLE, IBM i Testing and IBMi Languages. The package installs them for you."),
-        ("b8", "<strong>Install Node.js.</strong> The MCP server in Lab 2 and the new web service and page in Lab 3 run on it. Get an LTS version (long-term support) from " + link("nodejs", "nodejs.org") + ". "
+        ("b8", "<strong>Install Node.js (for Lab 3 only).</strong> The new web service and page in Lab 3 run on it. Labs 1 and 2 do not need it. Get an LTS version (long-term support) from " + link("nodejs", "nodejs.org") + ". "
                "When this page was made, the LTS versions were 22, 24 and 26. Then open a terminal and type "
                "<code>node --version</code>. You should see <code>v22.12</code> or a higher number."),
         ("b9", "<strong>Connect to the test IBM i.</strong> Your admin gives you the host name, your user name and a password or key. "
@@ -165,7 +165,7 @@ def setup():
     S1 = step(
         1, "Get the practice files", 2,
         "<p>Download <a href=\"files/workshop-files.zip\">workshop-files.zip</a>, or copy it from your facilitator. Unzip it.</p>",
-        see="<p>A folder named <code>workshop-files</code>. It holds the folders <code>rpg</code>, <code>mcp</code>, <code>api</code>, <code>web</code>, <code>docs</code>, <code>.vscode</code> and <code>.bob</code>, "
+        see="<p>A folder named <code>workshop-files</code>. It holds the folders <code>rpg</code>, <code>api</code>, <code>web</code>, <code>docs</code>, <code>.vscode</code> and <code>.bob</code>, "
             "and the files <code>AGENTS.md</code> and <code>README.txt</code>. Some folders start with a dot. Your file manager may hide them. That is fine.</p>",
         stuck="<p>No zip tool? Ask your facilitator for the folder on a USB stick.</p>",
     )
@@ -173,7 +173,7 @@ def setup():
         2, "Open the folder in Bob", 1,
         "<p>In Bob, choose <em>File</em>, then <em>Open Folder</em>. Pick <code>workshop-files</code>.</p>"
         "<p>If Bob asks <em>Do you trust the authors of the files in the folder?</em>, click <em>Yes, I trust the authors</em>.</p>",
-        see="<p>The Explorer on the left shows <code>rpg</code>, <code>mcp</code>, <code>api</code>, <code>web</code> and <code>docs</code>.</p>",
+        see="<p>The Explorer on the left shows <code>rpg</code>, <code>api</code>, <code>web</code> and <code>docs</code>.</p>",
     )
     S3 = step(
         3, "Connect to your IBM i", 2,
@@ -219,10 +219,11 @@ def setup():
     )
     S8 = step(
         8, "Check Node.js", 1,
-        "<p>Lab 2 runs a small tool server on your laptop, and Lab 3 runs a web service and a web page. All need Node.js. Open a terminal on your laptop (Terminal on a Mac, PowerShell on Windows). Type this and press Enter.</p>"
+        "<p>Lab 3 runs a web service and a web page on your laptop. They need Node.js. Labs 1 and 2 do not. Open a terminal on your laptop (Terminal on a Mac, PowerShell on Windows). Type this and press Enter.</p>"
         + code("node --version\nnpm --version", copy=True),
         see="<p>Two version numbers. The first starts with <code>v22.12</code> or higher, for example <code>v24.1.0</code>. The second is the version of <code>npm</code>, which comes with Node.js. The Vite tool in Lab 3 needs Node.js 20.19 or newer, or 22.12 or newer.</p>",
-        stuck="<p><em>command not found</em> means Node.js is not installed. Get it from " + link("nodejs", "nodejs.org") + " and open a new terminal.</p>",
+        stuck="<p><em>command not found</em> means Node.js is not installed. Get it from " + link("nodejs", "nodejs.org") + " and open a new terminal.</p>"
+              "<p>You cannot install it on this laptop? Tell your facilitator now. You can still do Labs 1 and 2.</p>",
     )
     body = "".join([
         hero("G", "g", "Setup check",

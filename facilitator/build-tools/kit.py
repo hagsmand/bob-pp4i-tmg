@@ -285,7 +285,9 @@ def apply_fix(lines):
 # ---------------------------------------------------------------------------
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIT_SRC = os.path.join(HERE, "kit-src")
-SERVER_JS = os.path.join(KIT_SRC, "mcp", "mall-tariff", "server.js")
+REPO = os.path.dirname(os.path.dirname(HERE))
+SERVER_JS = os.path.join(REPO, "mcp-server", "server.js")   # also deployed to Render (see render.yaml)
+MCP_URL = "https://bob-mall-tariff.onrender.com/mcp"        # the address after the Render deploy
 
 AGENTS_MD = """# Rules for Bob in this practice project
 
@@ -295,7 +297,7 @@ This folder is a practice project for a workshop. The program is PARKFEE, the ca
 - Change only what I ask. Show me a diff before you save.
 - New code goes in `api/` (a Node.js service, no packages) and `web/` (a React page, built with Vite).
   Write documents in `docs/`.
-- The official tariff is in the MCP server `mall-tariff`. If a program, a document and the tariff disagree,
+- The official tariff is in the MCP server `mall-tariff` (a web address, set in `.bob/mcp.json`). If a program, a document and the tariff disagree,
   tell me. The tariff is right.
 - Write tests with the Node.js test runner (`node:test`). Get every wanted value from the tool `official_fee`.
   Never guess a wanted value.
@@ -313,7 +315,6 @@ README_KIT = """PRACTICE PROJECT FOR THE BOB WORKSHOP
 2. Follow the workshop pages.
 
 rpg/       the old RPG program PARKFEE (nobody changes it)
-mcp/       a small tool server with the official tariff (Bob talks to it with MCP)
 .vscode/   compile actions for Code for IBM i and Bob
 .bob/      rules that Bob follows in this project (the same text is in AGENTS.md)
 docs/      Bob writes documents here
@@ -343,7 +344,7 @@ def kit_files(kit):
 
 EXPECTED_KIT = sorted([
     ".bob/rules/01-project-rules.md", ".vscode/actions.json", "AGENTS.md", "README.txt", "api/README.txt", "docs/README.txt",
-    "mcp/mall-tariff/server.js", "rpg/parkfee.rpgle", "web/README.txt",
+    "rpg/parkfee.rpgle", "web/README.txt",
 ])
 
 
@@ -363,7 +364,7 @@ def build(root):
     write(os.path.join(kit, "docs", "README.txt"), README_DOCS)
     write(os.path.join(kit, "api", "README.txt"), README_API)
     write(os.path.join(kit, "web", "README.txt"), README_WEB)
-    for rel in (".vscode/actions.json", "mcp/mall-tariff/server.js"):
+    for rel in (".vscode/actions.json",):
         src = os.path.join(KIT_SRC, *rel.split("/"))
         dst = os.path.join(kit, *rel.split("/"))
         os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -658,11 +659,165 @@ def mcp_talk(server_path):
 
 
 def server_is_harmless():
-    """The server must not touch files, the network or other programs."""
+    """The server must not touch files, other servers or other programs. It may listen for HTTP and read three settings."""
     src = open(SERVER_JS, encoding="ascii").read()
-    bad = [w for w in ("child_process", "require('fs')", 'require("fs")', "node:fs", "http", "net'", "fetch(", "eval(", "process.env", "writeFile")
+    bad = [w for w in ("child_process", "require('fs')", 'require("fs")', "node:fs", "node:net", "node:https", "node:dgram", "node:dns", "node:vm",
+                       "fetch(", "eval(", "new Function", "writeFile", "readFile", "spawn", "exec(", "require('os')", "node:os")
            if w in src]
+    env = sorted(set(re.findall(r"process\.env\.(\w+)", src)))
+    if env != ["ALLOWED_ORIGINS", "HOST", "PORT"]:
+        bad.append("environment settings read: %s" % env)
     return bad
+
+
+def http_mcp_check(server_path):
+    """Run the server in HTTP mode and talk to it like Bob does. Returns a list of problems."""
+    import time
+    import urllib.error
+    import urllib.request
+    port = 3800 + os.getpid() % 90
+    env = dict(os.environ, PORT=str(port))
+    proc = subprocess.Popen(["node", server_path, "--http"], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    base = f"http://127.0.0.1:{port}"
+    probs = []
+
+    def call(path, data=None, method=None, headers=None):
+        req = urllib.request.Request(base + path, data=data, method=method, headers=headers or {})
+        try:
+            with urllib.request.urlopen(req, timeout=5) as r:
+                return r.status, r.read().decode(), dict(r.headers)
+        except urllib.error.HTTPError as e:
+            return e.code, e.read().decode(), dict(e.headers)
+
+    def rpc(msg, headers=None):
+        h = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
+        h.update(headers or {})
+        st, body, hd = call("/mcp", json.dumps(msg).encode(), "POST", h)
+        return st, (json.loads(body) if body else None), hd
+
+    try:
+        for _ in range(30):
+            try:
+                call("/health")
+                break
+            except OSError:
+                time.sleep(0.2)
+        st, body, _ = call("/health")
+        if (st, body.strip()) != (200, "ok"):
+            probs.append(f"/health gave {st} {body!r}")
+        st, r, hd = rpc({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                         "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "verify", "version": "1"}}})
+        if st != 200 or r["result"]["serverInfo"]["name"] != "mall-tariff" or r["result"]["protocolVersion"] != "2025-06-18":
+            probs.append(f"initialize: {st} {r}")
+        if not hd.get("Content-Type", "").startswith("application/json"):
+            probs.append("initialize: answer is not application/json")
+        st, r, _ = rpc({"jsonrpc": "2.0", "method": "notifications/initialized"})
+        if st != 202 or r is not None:
+            probs.append(f"notification must give 202 and no body, got {st} {r}")
+        st, r, _ = rpc({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, {"MCP-Protocol-Version": "2025-06-18"})
+        if st != 200 or sorted(t["name"] for t in r["result"]["tools"]) != ["get_tariff", "official_fee"]:
+            probs.append(f"tools/list: {st} {r}")
+        st, r, _ = rpc({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "get_tariff", "arguments": {}}})
+        t = json.loads(r["result"]["content"][0]["text"])
+        if (t["freeMinutes"], t["maxFeePerVisit"], t["pricePerStartedHour"]) != (90, 250, 20):
+            probs.append("get_tariff: wrong numbers")
+        for (m, rc, mem), (fee, code) in zip(TEST_CARS, official_via_server(TEST_CARS)):
+            st, r, _ = rpc({"jsonrpc": "2.0", "id": 4, "method": "tools/call",
+                            "params": {"name": "official_fee", "arguments": {"minutes": m, "receipt": rc, "member": mem}}})
+            if json.loads(r["result"]["content"][0]["text"]) != {"fee": fee, "returnCode": code}:
+                probs.append(f"official_fee {m} {rc} {mem}: {r}")
+        st, r, _ = rpc({"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "nope", "arguments": {}}})
+        if r["error"]["code"] != -32602:
+            probs.append("unknown tool: expected -32602")
+        st, r, _ = rpc({"jsonrpc": "2.0", "id": 6, "method": "no/such"})
+        if r["error"]["code"] != -32601:
+            probs.append("unknown method: expected -32601")
+        st, r, _ = rpc({"jsonrpc": "2.0", "id": 7, "method": "ping"}, {"MCP-Protocol-Version": "1999-01-01"})
+        if st != 400:
+            probs.append(f"bad MCP-Protocol-Version must give 400, got {st}")
+        if call("/mcp")[0] != 405:
+            probs.append("GET /mcp must give 405")
+        if call("/mcp", b"{bad", "POST")[0] != 400:
+            probs.append("bad JSON must give 400")
+        if call("/mcp", b"{}", "POST", {"Origin": "https://evil.example"})[0] != 403:
+            probs.append("a browser origin must give 403")
+        if call("/mcp", b"x" * 30000, "POST")[0] != 413:
+            probs.append("a big body must give 413")
+        if call("/nope")[0] != 404:
+            probs.append("unknown path must give 404")
+    except Exception as e:  # a crash is a problem, not a stop
+        probs.append(f"HTTP check crashed: {e!r}")
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+    return probs
+
+
+def sdk_client_check(server_path):
+    """Needs the internet. Connects with the official MCP SDK (the kind of client Bob is) to the server in HTTP mode."""
+    port = 3890 + os.getpid() % 90
+    with tempfile.TemporaryDirectory() as tmp:
+        open(os.path.join(tmp, "package.json"), "w").write('{"name":"mcp-client-check","private":true,"type":"module"}')
+        inst = run(["npm", "install", "--no-audit", "--no-fund", "@modelcontextprotocol/sdk@1.32.2"], tmp, timeout=300)
+        if inst.returncode != 0:
+            return ["npm install of the SDK failed: " + inst.stderr[:200]]
+        open(os.path.join(tmp, "try.mjs"), "w").write(
+            "import {Client} from '@modelcontextprotocol/sdk/client/index.js';"
+            "import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js';"
+            "const c=new Client({name:'verify',version:'1'});await c.connect(new StreamableHTTPClientTransport(new URL(process.argv[2])));"
+            "const t=(await c.listTools()).tools.map(x=>x.name).sort().join(',');"
+            "const f=await c.callTool({name:'official_fee',arguments:{minutes:130,receipt:0,member:'N'}});"
+            "console.log(t+'|'+f.content[0].text);await c.close();")
+        proc = subprocess.Popen(["node", server_path, "--http"], env=dict(os.environ, PORT=str(port)), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            import time
+            time.sleep(1.0)
+            out = run(["node", "try.mjs", f"http://127.0.0.1:{port}/mcp"], tmp, timeout=60)
+        finally:
+            proc.terminate()
+            proc.wait(timeout=5)
+        want = 'get_tariff,official_fee|{"fee":20,"returnCode":"0"}'
+        return [] if out.stdout.strip() == want else [f"SDK client got {out.stdout.strip()!r} {out.stderr[:200]}"]
+
+
+def render_check(root):
+    """The Render Blueprint, checked by hand (no internet needed)."""
+    path = os.path.join(root, "render.yaml")
+    text = open(path, encoding="ascii").read()
+    probs = []
+    try:
+        import yaml
+        doc = yaml.safe_load(text)
+        svc = doc["services"][0]
+        want = {"type": "web", "name": "bob-mall-tariff", "runtime": "node", "plan": "free", "rootDir": "mcp-server",
+                "buildCommand": "npm install", "startCommand": "node server.js --http", "healthCheckPath": "/health"}
+        for k, v in want.items():
+            if svc.get(k) != v:
+                probs.append(f"render.yaml {k}: {svc.get(k)!r}, wanted {v!r}")
+        if len(doc["services"]) != 1 or "envVars" in svc and any(e.get("sync") is False for e in svc["envVars"]):
+            probs.append("render.yaml: one service, and no secret values")
+    except ImportError:
+        for k in ("rootDir: mcp-server", "startCommand: node server.js --http", "healthCheckPath: /health", "plan: free"):
+            if k not in text:
+                probs.append(f"render.yaml lacks {k}")
+    root_dir = os.path.join(root, "mcp-server")
+    for f in ("server.js", "package.json"):
+        if not os.path.exists(os.path.join(root_dir, f)):
+            probs.append("mcp-server/" + f + " is missing")
+    pj = json.load(open(os.path.join(root_dir, "package.json"), encoding="ascii"))
+    if "dependencies" in pj or "devDependencies" in pj:
+        probs.append("mcp-server must have no packages")
+    if not re.search(r"<\d+", pj.get("engines", {}).get("node", "")):
+        probs.append("engines.node needs an upper bound (Render advice)")
+    with tempfile.TemporaryDirectory() as tmp:
+        shutil.copytree(root_dir, os.path.join(tmp, "mcp-server"))
+        inst = run(["npm", "install", "--no-audit", "--no-fund"], os.path.join(tmp, "mcp-server"), timeout=120) if shutil.which("npm") else None
+        if inst is not None and inst.returncode != 0:
+            probs.append("npm install in mcp-server failed: " + inst.stderr[:200])
+    return probs
 
 
 def verify(root, with_web=False):
@@ -721,8 +876,14 @@ def verify(root, with_web=False):
     print("MCP talk (initialize, tools/list, tools/call, errors):", "OK" if not probs else probs)
     ok &= not probs
     harm = server_is_harmless()
-    print("server does not use files, network or other programs:", "OK" if not harm else harm)
+    print("server does not use files, other servers or other programs:", "OK" if not harm else harm)
     ok &= not harm
+    probs = http_mcp_check(SERVER_JS)
+    print("MCP over HTTP (what Bob uses with Render): initialize, 202, tools, 7 cars, errors, origin, size:", "OK" if not probs else probs)
+    ok &= not probs
+    probs = render_check(root)
+    print("render.yaml, mcp-server folder, npm install:", "OK" if not probs else probs)
+    ok &= not probs
 
     # the kit and the zip
     same_rules = open(os.path.join(kit, "AGENTS.md"), encoding="ascii").read() == open(
@@ -776,14 +937,24 @@ def verify_reference(root, rpg_lines, with_web=False):
         print("custom mode YAML (PyYAML not installed, text check only):", "OK" if y_ok else "PROBLEM")
     ok &= bool(y_ok)
 
-    # MCP settings
+    # MCP settings: the web address of the server on Render, no password, no auto-approve
     mj = json.load(open(os.path.join(ref, "mcp.json"), encoding="ascii"))
     srv = mj["mcpServers"]["mall-tariff"]
-    j_ok = srv["command"] == "node" and srv["args"][0].endswith("mcp/mall-tariff/server.js") and "alwaysAllow" not in srv
-    print("mcp.json (no auto-approve):", "OK" if j_ok else "PROBLEM")
+    j_ok = (srv.get("type") == "streamable-http" and srv.get("url") == MCP_URL and MCP_URL.startswith("https://") and MCP_URL.endswith("/mcp")
+            and srv.get("protocolNegotiation") == "legacy" and set(srv) == {"type", "url", "protocolNegotiation"})
+    print("mcp.json (Streamable HTTP, https URL, no headers, no auto-approve):", "OK" if j_ok else ("PROBLEM", srv))
     ok &= j_ok
+    svc_name = re.match(r"https://([a-z0-9-]+)\.onrender\.com/mcp$", MCP_URL)
+    y = open(os.path.join(root, "render.yaml"), encoding="ascii").read()
+    n_ok = bool(svc_name) and ("name: " + svc_name.group(1)) in y
+    print("the URL in mcp.json fits the service name in render.yaml:", "OK" if n_ok else "DIFFERENT (change MCP_URL if Render gave another name)")
+    ok &= n_ok
 
     ok &= verify_modern(root, with_web)
+    if with_web:
+        probs = sdk_client_check(SERVER_JS)
+        print("official MCP SDK client over HTTP (needs the internet):", "OK" if not probs else probs)
+        ok &= not probs
     return ok
 
 

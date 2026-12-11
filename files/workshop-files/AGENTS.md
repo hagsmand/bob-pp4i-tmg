@@ -6,7 +6,7 @@ This folder is a practice project for a workshop. The program is PARKFEE, the ca
 - Change only what I ask. Show me a diff before you save.
 - New code goes in `api/` (a Node.js service, no packages) and `web/` (a React page, built with Vite).
   Write documents in `docs/`.
-- The official tariff is in the MCP server `mall-tariff`. If a program, a document and the tariff disagree,
+- The official tariff is in the MCP server `mall-tariff` (a web address, set in `.bob/mcp.json`). If a program, a document and the tariff disagree,
   tell me. The tariff is right.
 - Write tests with the Node.js test runner (`node:test`). Get every wanted value from the tool `official_fee`.
   Never guess a wanted value.

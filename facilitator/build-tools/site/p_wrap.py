@@ -40,7 +40,7 @@ def wrap():
          "It names the extension, so your admin can find work that came from Bob.", "pp_security"],
         ["Use your own temporary library and folder.", "Code for IBM i keeps temporary objects in a library and a folder. "
          "The default library is shared with other users.", "pp_security"],
-        ["Install trusted extensions and MCP servers only.", "Bob lets you install any extension. An MCP server on your laptop has the same rights as Bob. Read its code first.", "mcp_bob"],
+        ["Install trusted extensions and MCP servers only.", "Bob lets you install any extension. An MCP server on your laptop has the same rights as Bob. A server on the internet receives what Bob sends to its tools. Read its code first, and send no real data to a server you do not control.", "mcp_bob"],
         ["Use rollback when Bob gets it wrong.", "IBM says rollback is better than asking Bob to fix its own bad work.", "best"],
     ]
     safe_html = table(
@@ -119,7 +119,7 @@ def wrap():
     ])
     srcs = sources(f, S("sec_gen", "pp_security", "pp_settings", "auto", "best", "rollback", "residency", "telemetry", "faq", "pp_slash",
                         "pp_workflows", "pp_understand", "blog_ann", "blog_3m", "start_project", "pp_overview", "mcp_bob", "custom_modes", "skills",
-                        "cfi_actions", "cfi_deploy", "ibmi_mcp", "modes", "vite", "node_test"))
+                        "cfi_actions", "cfi_deploy", "ibmi_mcp", "modes", "vite", "node_test", "mcp_transports"))
     write_page(f, page(f, "Wrap-up", "R", "r", body, srcs=srcs, desc="What you did, six habits, safe use, quick help and next steps.",
                        short="Wrap-up"))
 
@@ -154,10 +154,10 @@ GLOSSARY = [
     ("Library", "A container for objects on the IBM i, such as programs and files. Your <em>current library</em> is where new objects go."),
     ("Markdown", "A simple text format for documents. Files end in <code>.md</code>."),
     ("MCP", "Model Context Protocol. A standard way to connect tools to an AI such as Bob. The tool lives in an MCP server."),
-    ("MCP server", "A small program that offers tools to Bob. In Lab 2 it tells Bob the official tariff."),
+    ("MCP server", "A small program that offers tools to Bob. It can run on your laptop or on the internet. In Lab 2 it runs on the internet and tells Bob the official tariff."),
     ("Mermaid", "A text format that turns into a diagram. Bob uses it to draw."),
     ("Mode", "The role Bob plays, and the tools it may use."),
-    ("Node.js", "A program that runs JavaScript outside a browser. The MCP server in Lab 2, and the service and the page in Lab 3, need it."),
+    ("Node.js", "A program that runs JavaScript outside a browser. The service and the page in Lab 3 need it. The tool server of Lab 2 is also written in it, but runs on the internet."),
     ("npm", "The tool that comes with Node.js. It installs packages and runs scripts, for example <code>npm test</code>."),
     ("React", "A way to build web pages from small parts called components. The fee page in Lab 3 uses it."),
     ("Test (unit test)", "A small check that gives a program a known input and compares the answer with the wanted answer. It says pass or fail."),
